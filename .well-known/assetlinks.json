@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.jayanthprojects.auctionarena",
+        "sha256_cert_fingerprints": ["86:63:FD:79:EC:03:A1:41:FD:AB:E6:87:0A:DA:54:F4:FC:D1:DF:80:D9:D1:86:EE:9C:96:EE:88:54:56:5A:4C"]
+      }
+    }]
