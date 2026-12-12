@@ -351,7 +351,7 @@ function home(){
   const joinTeamOpts = ALL_TEAMS.slice(0, activeTeamCount).map((t, idx) => `<option value="${idx}">${t[0]}</option>`).join('');
 
   app.innerHTML=`<div class="card c">
-    <h1>🏏 Build your IPL squad (Up to 8 Players & Realistic Faces)</h1>
+    <h1>🏏 Build your squad (Up to 8 Players & Realistic Faces)</h1>
     <p class="mu">Choose your favorite franchise, scale league size, configure AI bots, and battle for the trophy!</p>
     <input id="nm" placeholder="Your Manager Name" maxlength="14" value="${$('#nm')?.value||''}"><br><br>
     
