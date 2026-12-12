@@ -110,8 +110,19 @@ h1,h2,h3{margin:.2em 0}.mu,small{color:var(--mu)}.chip{display:inline-block;padd
 </style>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0c1226">
+<style>
+#splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
+#splash img{width:min(92vw,92vh,640px);height:auto;display:block}
+#splash.hide{opacity:0;pointer-events:none}
+</style>
 </head>
 <body>
+<div id="splash"><img src="logo.jpg" alt="Jayanth Games"></div>
+<script>
+(function(){var sp=document.getElementById('splash'),im=sp.querySelector('img'),on=false;
+function go(){if(on)return;on=true;setTimeout(function(){sp.classList.add('hide');setTimeout(function(){sp.remove()},700)},5000)}
+if(im.complete)go();else{im.onload=go;im.onerror=go}})();
+</script>
 <header><span> AUCTION ARENA</span><span id="rm"></span></header>
 <div id="app"></div>
 
