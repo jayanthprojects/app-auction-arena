@@ -469,7 +469,6 @@ function home(){
   const joinTeamOpts = ALL_TEAMS.slice(0, activeTeamCount).map((t, idx) => `<option value="${idx}">${t[0]}</option>`).join('');
 
   app.innerHTML=`<div class="card c">
-    <h1>🏏 Build your squad (Up to 15 Teams & Realistic Faces)</h1>
     <p class="mu">Choose your favorite franchise, scale league size, configure AI bots, and battle for the trophy!</p>
     <input id="nm" placeholder="Your Manager Name" maxlength="14" value="${$('#nm')?.value||''}"><br><br>
     
@@ -959,8 +958,8 @@ TIN.onclick=e=>{if(e.target.dataset.view){TIN.style.display='none';tog(RQ,drawR)
 const pendFor=()=>{const mi=me();return S&&S.tr&&mi>=0?S.tr.filter(x=>x.to==mi):[]};
 function drawR(){if(RQ.style.display!='block')return;const ps=pendFor(),pl=a=>a.map(i=>`${PL[i].n} (${PL[i].v})`).join(', ')||'nothing';
  RQ.innerHTML='<div style="display:flex;justify-content:space-between"><b>📨 Trade requests</b><button class="sm" id="rx">✕</button></div>'+(ps.map(o=>{const F=S.t[o.f];return`<div class="card" style="margin:8px 0"><b style="color:${F.col}">${F.n}</b> wants to trade<br>They give: <b>${pl(o.g)}</b><br>You give: <b>${pl(o.w)}</b>${o.c?`<br>Money: <b>${o.c>0?F.n+' pays you '+m(o.c):'you pay '+m(-o.c)}</b>`:''}<br>
- <button class="btn" data-rq="y" data-id="${o.id}">✅ Accept</button><button class="btn" data-rq="n" data-id="${o.id}" style="background:var(--bd);color:var(--tx)">❌ Reject</button><button class="btn" data-rq="w" data-id="${o.id}" style="background:#6366f1;color:#fff">🙋 Wanted</button>
- ${want==o.id?`<div style="margin-top:6px"><b>What do you want from ${F.n} instead?</b><div class="cl">${F.sq.map(i=>`<label><input type="checkbox" data-wk value="${i}"> ${PL[i].n} <small>${RL[PL[i].role]} · ${PL[i].v}</small></label>`).join('')||'<small>No players</small>'}</div>Money: <select id="wd"><option value="-1">They pay me</option><option value="1">I pay them</option></select> ₹<input id="wa" type="number" min="0" step="0.1" value="0" style="width:80px"> Cr<br><small>You still give: ${pl(o.w)}</small><br><button class="btn" data-rq="ws" data-id="${o.id}">Send counter-request</button></div>`:''}</div>`}).join('')||'<p><small>No pending requests.</small></p>')}
+ <button class="btn" data-rq="y" data-id="${o.id}">✅ Accept</button><button class="btn" data-rq="n" data-id="${o.id}" style="background:var(--bd);color:var(--tx)">❌ Reject</button><button class="btn" data-rq="w" data-id="${o.id}" style="background:#6366f1;color:#fff">🙋 Wish</button>
+ ${want==o.id?`<div style="margin-top:6px"><b>What do you wish for from ${F.n} instead?</b><div class="cl">${F.sq.map(i=>`<label><input type="checkbox" data-wk value="${i}"> ${PL[i].n} <small>${RL[PL[i].role]} · ${PL[i].v}</small></label>`).join('')||'<small>No players</small>'}</div>Money: <select id="wd"><option value="-1">They pay me</option><option value="1">I pay them</option></select> ₹<input id="wa" type="number" min="0" step="0.1" value="0" style="width:80px"> Cr<br><small>You still give: ${pl(o.w)}</small><br><button class="btn" data-rq="ws" data-id="${o.id}">Send counter-request</button></div>`:''}</div>`}).join('')||'<p><small>No pending requests.</small></p>')}
 RQ.onclick=e=>{const t=e.target,id=t.dataset.id,a=t.dataset.rq;if(t.id=='rx')RQ.style.display='none';if(!a)return;if(a=='w'){want=want==id?null:id;drawR();return}
  let ok=a=='y'?true:a=='n'?false:'w',ctr=null;if(a=='ws'){ctr={w:[...RQ.querySelectorAll('[data-wk]:checked')].map(x=>+x.value),c:Math.max(0,+$('#wa').value||0)*+$('#wd').value};if(!ctr.w.length&&!ctr.c)return alert('Pick players or an amount you want.')}
  want=null;if(host)tradeResp(me(),id,ok,ctr);else send({type:'trr',id,ok,ctr});RQ.style.display='none'};
