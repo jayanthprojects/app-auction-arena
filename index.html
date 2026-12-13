@@ -356,7 +356,9 @@ const ALL_TEAMS=[
   ['Hyderabad Hawks', '#ff6b00'],
   ['Delhi Dynamos', '#1a3c40'],
   ['Punjab Panthers', '#ed1b24'],
-  ['Jaipur Jaguars', '#254aa5']
+  ['Jaipur Jaguars', '#254aa5'],
+  ['Lucknow Lions', '#14b8a6'],
+  ['Gujarat Gladiators', '#84cc16']
 ];
 
 const FL={IN:'🇮🇳',AU:'🇦🇺',GB:'🇬🇧',SA:'🇿🇦',NZ:'NZ',WI:'🌴',AF:'🇦🇫',SL:'🇱🇰',BD:'🇧🇩'},RL={B:'Batter',W:'WK-Batter',A:'All-rounder',L:'Bowler'};
@@ -457,12 +459,12 @@ const lab=t=>t.n+(t.ai?'':' 👤'+t.nm),conf=col=>`<div class="cf" style="--cc:$
 function render(){$('#rm').textContent=S&&S.code?'Room '+S.code:'';if(!S)return home();({lobby:lob,auc:auc,xi:xis,res:resv})[S.ph]()}
 
 function home(){
-  const countBtns = [4, 5, 6, 7, 8].map(n => `<button class="sm ${activeTeamCount===n?'sel':''}" data-a="setTeamsCount" data-v="${n}">${n} Teams</button>`).join(' ');
+  const countBtns = [4, 5, 6, 7, 8, 9, 10].map(n => `<button class="sm ${activeTeamCount===n?'sel':''}" data-a="setTeamsCount" data-v="${n}">${n} Teams</button>`).join(' ');
   const teamCards = ALL_TEAMS.slice(0, activeTeamCount).map((t, idx) => `<div class="team-card ${chosenTeamIndex===idx?'sel':''}" style="border-color:${t[1]}" data-a="selectTeam" data-v="${idx}"><b>${t[0]}</b> <span class="pen" data-a="editTeam" data-v="${idx}" title="Edit team">✏️</span></div>`).join('');
   const joinTeamOpts = ALL_TEAMS.slice(0, activeTeamCount).map((t, idx) => `<option value="${idx}">${t[0]}</option>`).join('');
 
   app.innerHTML=`<div class="card c">
-    <h1>🏏 Build your squad (Up to 8 Players & Realistic Faces)</h1>
+    <h1>🏏 Build your squad (Up to 10 Teams & Realistic Faces)</h1>
     <p class="mu">Choose your favorite franchise, scale league size, configure AI bots, and battle for the trophy!</p>
     <input id="nm" placeholder="Your Manager Name" maxlength="14" value="${$('#nm')?.value||''}"><br><br>
     
@@ -885,8 +887,12 @@ window.buildOrd=()=>{if(S.mode=='x'){const ix=PL.map(p=>p.i).sort((a,b)=>(PL[a].
 window.xfin=()=>{S.ph='res';sync()};
 window.xres=()=>{const sd=S.sold||[],got=new Set(sd.map(s=>s.p));app.innerHTML=`<div class="card c"><div class="trophy">🏁</div><h2>Custom auction complete</h2><p class="mu">Auction time ${tfmt()}</p></div>`+S.t.map((t,i)=>{const l=sd.filter(s=>s.t==i),sp=l.reduce((n,s)=>n+s.b,0);return`<div class="card"><h3 style="color:${t.col}">${lab(t)}</h3><small>${l.length} players · spent ${m(+sp.toFixed(2))} · purse left ${m(t.pu)}</small>${l.map(s=>`<div class="row"><span>${PL[s.p].n} <small>${RL[PL[s.p].role]}</small></span><b>${m(s.b)}</b></div>`).join('')||'<p><small>No players bought.</small></p>'}</div>`}).join('')+`<div class="card"><h3>Unsold</h3><small>${PL.filter(p=>!got.has(p.i)).map(p=>p.n).join(', ')||'None'}</small><br><button class="btn" data-a="again">Play again</button></div>`};
 A.setCap=v=>{capN=+v;render()};
-A.editTeam=v=>{const t=ALL_TEAMS[+v],n=prompt('Team name:',t[0]);if(n&&n.trim())t[0]=n.trim().slice(0,22);const c=prompt('Team colour as hex (e.g. #ff0000), blank to keep:',t[1]);if(c&&/^#[0-9a-f]{6}$/i.test(c.trim()))t[1]=c.trim();render()};
-document.addEventListener('click',e=>{if(e.target.closest('.pen'))e.stopPropagation()},true);
+A.editTeam=v=>{const t=ALL_TEAMS[+v];let o=document.getElementById('te');if(o)o.remove();o=document.createElement('div');o.id='te';o.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#000a;display:grid;place-items:center;padding:16px';
+ o.innerHTML='<div class="card c" style="width:min(340px,100%);margin:0"><h3>Edit team</h3><input id="te-n" maxlength="22" style="width:100%" placeholder="Team name"><br><label>Colour <input id="te-c" type="color" style="width:60px;height:38px;padding:2px"></label><br><button class="btn" id="te-s">Save</button><button class="btn" id="te-x" style="background:var(--bd);color:var(--tx)">Cancel</button></div>';
+ document.body.appendChild(o);const n=document.getElementById('te-n');n.value=t[0];document.getElementById('te-c').value=t[1];n.focus();
+ document.getElementById('te-x').onclick=()=>o.remove();
+ document.getElementById('te-s').onclick=()=>{const nn=n.value.trim();if(nn)t[0]=nn.slice(0,22);t[1]=document.getElementById('te-c').value;o.remove();render()}};
+document.addEventListener('click',e=>{const p=e.target.closest('.pen');if(p){e.stopPropagation();A.editTeam(p.dataset.v)}},true);
 const _r=render;render=function(){if(S&&S.mode&&S.mode!==gm)swapMode(S.mode);if(S&&S.mode=='k'&&S.ph=='res')return kres();if(S&&S.mode=='x'&&S.ph=='res')return xres();_r();if(!S&&gm!='x'){const d=[...document.querySelectorAll('#app .card.c>div')].find(x=>x.textContent.startsWith('Auction size'));if(d){const p=document.createElement('div');p.innerHTML='<small><b>Players in the auction:</b></small><br>'+[['b','🔀 Both'],['l','🏆 Legends only'],['n','⚡ Current generation']].map(([v,l])=>`<button class="sm ${pool===v?'sel':''}" data-a="setPool" data-v="${v}">${l}</button>`).join(' ')+'<br><br>';d.after(p);d.after(document.createElement('br'))}}};
 
 // kabaddi squad + result
@@ -971,5 +977,61 @@ if(!S)render();
 })();
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}</script>
+<script>
+/* Auction Arena fixes: team seating, back button, chat text, themes.
+   Paste this block right before </body> (after the last <script>). */
+(function(){try{
+const $$=id=>document.getElementById(id);
+
+/* 1) Keep the same player identity if the page reloads (no ghost seats) */
+try{const k=sessionStorage.getItem('aa_uid');if(k)MY=k;else sessionStorage.setItem('aa_uid',MY)}catch(e){}
+
+/* 2) Joining: one seat per player, any open slot (also works with bots OFF) */
+const _hs=hostSnap;
+hostSnap=function(d){
+ try{if(d&&S&&S.ph=='lobby')for(const k in d){
+  if(k.slice(0,2)!='a_')continue;let a;try{a=JSON.parse(d[k])}catch(e){continue}
+  if((a.type!='join'&&a.type!='seat')||seen[k]===a.k)continue;
+  seen[k]=a.k;const u=k.slice(2),mine=S.t.filter(t=>t.uid===u);
+  if(a.type=='join'){
+   if(mine.length)mine.forEach(t=>t.nm=a.nm);
+   else{const w=S.t[a.team],f=w&&!w.uid?w:S.t.find(t=>!t.uid);if(f){f.ai=false;f.uid=u;f.nm=a.nm}}
+  }else{
+   const to=S.t[a.team],from=mine[0];
+   if(from&&to&&!to.uid){to.uid=u;to.nm=from.nm;to.ai=false;from.uid=null;from.nm='';from.ai=botsEnabled}
+  }
+  sync();
+ }}catch(e){}
+ _hs(d)};
+
+/* 3) Lobby: shows open slots and your own team; pick your team with Take Team */
+lob=function(){
+ const me=S.t.findIndex(t=>t.uid==MY);
+ app.innerHTML=`<div class="card c"><h2>Lobby · Room Code <span style="color:var(--ac)">${S.code}</span></h2><p class="mu">Share the code with friends. Tap <b>Take Team</b> on any open slot to choose your franchise.</p>`+
+ S.t.map((t,i)=>`<div class="tm ${i==me?'me':''}" style="--cl:${t.col}"><b>${t.n}</b><span>${t.uid?'👤 '+t.nm+(i==me?' (you)':''):t.ai?'🤖 AI':'Open slot'}</span>${!t.uid&&me>=0?`<button class="sm" onclick="send({type:'seat',team:${i}})" style="margin-left:8px">Take Team</button>`:''}</div>`).join('')+
+ (host?'<button class="btn" data-a="start">Start Auction</button>':'<p>Waiting for host to start…</p>')+'</div>'};
+
+/* 4) Bots OFF: unclaimed slots are dropped when the auction starts */
+const _sa=startAuc;startAuc=function(){S.t=S.t.filter(t=>t.ai||t.uid);_sa()};
+
+/* 5) Back button: no popup, tap twice to leave */
+const bk=$$('bk');
+if(bk){const L=bk.textContent;let tm=0;bk.onclick=()=>{if(!S||tm){location.reload();return}bk.textContent='Tap again to exit';tm=setTimeout(()=>{tm=0;bk.textContent=L},2500)}}
+
+/* 6) Chat quick replies in English */
+[['Bid cheyyandi!','Place your bids!'],['Wallet ready ra','Wallet ready'],['Nuvvu odipothav','Good luck!']].forEach(([a,b])=>
+ document.querySelectorAll('#bc2-box [data-t]').forEach(x=>{if(x.dataset.t.includes(a)){x.dataset.t=x.dataset.t.replace(a,b);x.textContent=x.textContent.replace(a,b)}}));
+
+/* 7) Remove themes */
+['th','tp'].forEach(i=>{const e=$$(i);if(e)e.remove()});
+try{localStorage.removeItem('th');localStorage.removeItem('cc')}catch(e){}
+const rt=document.documentElement;rt.removeAttribute('data-theme');
+['--ac','--bg','--cd','--tx','--mu','--bd'].forEach(p=>rt.style.removeProperty(p));
+
+/* 8) Team is chosen in the lobby, so the old join dropdown is hidden */
+const _r9=render;render=function(){_r9();const j=$$('join-team');if(j)j.remove()};
+const j0=$$('join-team');if(j0)j0.remove();
+}catch(e){console.warn('auction fixes skipped:',e)}})();
+</script>
 </body>
 </html>
