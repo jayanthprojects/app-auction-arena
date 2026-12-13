@@ -358,7 +358,12 @@ const ALL_TEAMS=[
   ['Punjab Panthers', '#ed1b24'],
   ['Jaipur Jaguars', '#254aa5'],
   ['Lucknow Lions', '#14b8a6'],
-  ['Gujarat Gladiators', '#84cc16']
+  ['Gujarat Gladiators', '#84cc16'],
+  ['Pune Pirates', '#ec4899'],
+  ['Kochi Kings', '#a16207'],
+  ['Indore Invincibles', '#0ea5e9'],
+  ['Chandigarh Chiefs', '#6b7280'],
+  ['Ranchi Rhinos', '#4338ca']
 ];
 
 const FL={IN:'🇮🇳',AU:'🇦🇺',GB:'🇬🇧',SA:'🇿🇦',NZ:'NZ',WI:'🌴',AF:'🇦🇫',SL:'🇱🇰',BD:'🇧🇩'},RL={B:'Batter',W:'WK-Batter',A:'All-rounder',L:'Bowler'};
@@ -459,12 +464,12 @@ const lab=t=>t.n+(t.ai?'':' 👤'+t.nm),conf=col=>`<div class="cf" style="--cc:$
 function render(){$('#rm').textContent=S&&S.code?'Room '+S.code:'';if(!S)return home();({lobby:lob,auc:auc,xi:xis,res:resv})[S.ph]()}
 
 function home(){
-  const countBtns = [4, 5, 6, 7, 8, 9, 10].map(n => `<button class="sm ${activeTeamCount===n?'sel':''}" data-a="setTeamsCount" data-v="${n}">${n} Teams</button>`).join(' ');
+  const countBtns = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(n => `<button class="sm ${activeTeamCount===n?'sel':''}" data-a="setTeamsCount" data-v="${n}">${n} Teams</button>`).join(' ');
   const teamCards = ALL_TEAMS.slice(0, activeTeamCount).map((t, idx) => `<div class="team-card ${chosenTeamIndex===idx?'sel':''}" style="border-color:${t[1]}" data-a="selectTeam" data-v="${idx}"><b>${t[0]}</b> <span class="pen" data-a="editTeam" data-v="${idx}" title="Edit team">✏️</span></div>`).join('');
   const joinTeamOpts = ALL_TEAMS.slice(0, activeTeamCount).map((t, idx) => `<option value="${idx}">${t[0]}</option>`).join('');
 
   app.innerHTML=`<div class="card c">
-    <h1>🏏 Build your squad (Up to 10 Teams & Realistic Faces)</h1>
+    <h1>🏏 Build your squad (Up to 15 Teams & Realistic Faces)</h1>
     <p class="mu">Choose your favorite franchise, scale league size, configure AI bots, and battle for the trophy!</p>
     <input id="nm" placeholder="Your Manager Name" maxlength="14" value="${$('#nm')?.value||''}"><br><br>
     
