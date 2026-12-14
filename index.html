@@ -109,7 +109,7 @@ h1,h2,h3{margin:.2em 0}.mu,small{color:var(--mu)}.chip{display:inline-block;padd
 @keyframes fpblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
 </style>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0c1226">
+<meta name="theme-color" content="#03130d">
 <style>
 #splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #splash img{width:min(92vw,92vh,640px);height:auto;display:block}
@@ -923,7 +923,7 @@ $('#th').onclick=()=>tog(TP);$('#pl').onclick=()=>tog(PN,drawP);$('#trb').onclic
 $('#bk').onclick=()=>{if(!S||confirm('Go back to the home page? An auction in progress will be lost.'))location.reload()};
 function voice(t,now){if(!snd||!window.speechSynthesis)return;if(now)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.08;u.pitch=.85;const vs=speechSynthesis.getVoices(),v=vs.find(x=>/en[-_]IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
 const cr=n=>n+' crore',CN={IN:'India',AU:'Australia',GB:'England',SA:'South Africa',NZ:'New Zealand',WI:'West Indies',AF:'Afghanistan',SL:'Sri Lanka',BD:'Bangladesh',IR:'Iran',KR:'Korea'};
-function setsHtml(){if(!S||!S.sn)return'<p><small>Sets appear once the auction starts.</small></p>';const nms=[...new Set(S.sn)],cur=S.ph=='auc'?S.sn[S.i]:null,done=S.ph!='auc'?nms.length:nms.indexOf(cur);return`<p><b>${done} of ${nms.length} sets completed</b></p>`+nms.map((nm,k)=>{const ix=S.sn.map((x,i)=>x==nm?i:-1).filter(i=>i>=0),dn=ix.filter(i=>S.ph!='auc'||i<S.i).length,st=k<done?'✅':k==done&&cur?'▶':'⏳';return`<div class="r"><span>${st} ${nm}</span><span>${dn}/${ix.length} players</span></div>`}).join('')}
+function setsHtml(){if(!S||!S.sn)return'<p><small>Sets appear once the auction starts.</small></p>';const so=window.__so=window.__so||{},sd={};(S.sold||[]).forEach(x=>sd[x.p]=x);const nms=[...new Set(S.sn)],cur=S.ph=='auc'?S.sn[S.i]:null,done=S.ph!='auc'?nms.length:nms.indexOf(cur);return`<p><b>${done} of ${nms.length} sets completed</b><br><small>Tap a set to see its players</small></p>`+nms.map((nm,k)=>{const ix=S.sn.map((x,i)=>x==nm?i:-1).filter(i=>i>=0),dn=ix.filter(i=>S.ph!='auc'||i<S.i).length,st=k<done?'Done':k==done&&cur?'Now':'Next',op=so[k]===undefined?(k==done&&!!cur):so[k];return`<details data-k="${k}" ${op?'open':''}><summary class="r"><span>${nm}</span><span>${dn}/${ix.length} · ${st}</span></summary>`+ix.map(i=>{const id=S.ord[i],x=sd[id],t=i<S.i||S.ph!='auc'?(x?S.t[x.t].n.split(' ')[0]+' '+m(x.b):'Unsold'):i==S.i?'On the block':'';return`<div class="r" style="font-size:12px;padding-left:12px"><span>${PL[id].n}</span><span>${t}</span></div>`}).join('')+'</details>'}).join('')}
 function drawP(){if(PN.style.display!='block')return;const sold={};(S&&S.sold||[]).forEach(s=>sold[s.p]=s);const rk=[...PL].sort((a,b)=>b.v-a.v);
 let h='<div style="display:flex;justify-content:space-between"><b>📋 Players</b><button class="sm" id="px">✕</button></div><div><button class="sm '+(tab=='r'?'sel':'')+'" data-tb="r">Rankings ('+PL.length+')</button><button class="sm '+(tab=='s'?'sel':'')+'" data-tb="s">Sold ('+((S&&S.sold)||[]).length+')</button><button class="sm '+(tab=='e'?'sel':'')+'" data-tb="e">Sets</button></div>';
 if(tab=='r')h+=rk.map((p,i)=>{const s=sold[p.i];return`<div class="r"><span>${i+1}. ${FL[p.c]||''} <b>${p.n}</b> <small>${RL[p.role]}${p.t.includes('l')?' · Legend':''}</small></span><span>${p.v}${s?`<br><small>${S.t[s.t].n.split(' ')[0]} ${m(s.b)}</small>`:''}</span></div>`}).join('');
@@ -1036,6 +1036,156 @@ const rt=document.documentElement;rt.removeAttribute('data-theme');
 const _r9=render;render=function(){_r9();const j=$$('join-team');if(j)j.remove()};
 const j0=$$('join-team');if(j0)j0.remove();
 }catch(e){console.warn('auction fixes skipped:',e)}})();
+</script>
+<style id="ui2">
+body.fit{height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden;display:flex;flex-direction:column}
+body.fit #app{flex:1;min-height:0;width:100%;max-width:520px;padding:8px 10px 10px;display:flex;flex-direction:column}
+body.fit #tw{position:static;flex:none}
+header{padding:8px 12px;font-size:14px;align-items:center;gap:8px}header #rm{margin-left:auto}header #tm{font-size:12px;background:#ffffff26;border-radius:99px;padding:2px 9px}
+#tb2{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:4px 6px}#tb2 button,#tb2 .tchip{padding:4px 8px;font-size:11px;white-space:nowrap;flex:none}
+#lv{padding:3px 10px;font-size:11px}#lv b,#lv small,#lv div:nth-of-type(n+2){display:none!important}
+#sb{font-size:11px!important;padding:3px 10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bc2-btn{width:48px;height:48px;font-size:20px;right:10px;bottom:10px}#bc2-box{bottom:68px}
+.hm{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:center}
+.hm-hero{border-radius:18px;padding:12px;background:linear-gradient(135deg,#0b1f55,#2347a8);color:#fff;box-shadow:0 6px 18px #0004}
+.hm-hero h1{font-size:25px;letter-spacing:2px;margin:0;color:#ffc933}.hm-hero p{margin:2px 0 0;font-size:13px;opacity:.85}
+.hm input#nm{margin:0;text-align:center;font-weight:700}
+.seg{display:flex;gap:6px}.seg .sm{flex:1;margin:0;padding:10px 4px;font-size:14px;border-radius:12px}
+.hm-r3{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.hm-r3 label{font-size:11px;color:var(--mu);font-weight:700;text-align:left}
+.hm select{width:100%;margin:2px 0 0;padding:9px 6px;font-size:14px;background:var(--cd);color:var(--tx);border:1px solid var(--bd)}
+.hm-mid{flex:1;min-height:0;overflow:auto}
+.tpk{display:flex;align-items:center;gap:6px}.tpk .sm{margin:0;padding:10px 14px;font-size:16px}
+.tpc{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--cd);border:2px solid var(--cl);font-weight:800}
+.tpc i{width:14px;height:14px;border-radius:50%;background:var(--cl);flex:none}
+.hm .btn.big{animation:none;font-size:20px;padding:14px;margin:0}
+.hm-on{display:grid;grid-template-columns:1fr 84px 1fr;gap:6px}.hm-on .btn{margin:0;padding:12px 6px}
+.hm-on input{margin:0;text-align:center;text-transform:uppercase;font-weight:800;letter-spacing:2px;padding:10px 4px}
+.hm .err{margin:0;font-size:13px;color:#e11d48}
+.ax{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.ax .card{margin:0;padding:10px 12px}
+.ax-pl{display:flex;gap:10px;align-items:center;flex:none}.ax-pl .av{width:68px!important;height:68px!important;box-shadow:0 0 0 3px var(--ac)!important}
+.ax-pl h2{font-size:19px;margin:0}.ax-pl small{font-size:12px}
+.ax-bid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px;text-align:center}
+.ax-bid .bidbox{margin:0;order:1}.ax-bid .amt{font-size:clamp(32px,8vh,50px);line-height:1.05}.ax-bid .ld{font-size:16px}
+.ax-bid .bar{margin:4px 0;order:2}.ax-bid .bz-wrap{order:3}.ax-bid .btn,.ax-bid .bidrow{order:4;margin:0}.ax-bid .btn.big{font-size:20px;padding:12px;animation:none}
+.ax-bid .bz-wrap{position:static!important;width:auto!important;height:auto!important;display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important}
+.ax-bid .bz-svg{width:64px!important;height:76px!important;flex:none}
+.ax-bid .bz-b{position:static!important;margin:0!important;width:auto!important;flex:1;font-size:12px;padding:5px 8px;order:0!important}.ax-bid .bz-b::after{display:none!important}
+@media(max-height:720px){.ax-bid .bz-svg{display:none!important}}
+.ax-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:5px;flex:none}
+.tp{display:flex;flex-direction:column;line-height:1.25;padding:3px 6px;font-size:11px;border-radius:8px;background:var(--cd);border:1px solid var(--bd);border-left:4px solid var(--cl)}
+.tp b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp.me{outline:2px solid var(--ac)}.tp.lead{animation:glow 1s infinite alternate;background:var(--bg)}
+.ax .sq{flex:none;margin:0 58px 0 0;width:calc(100% - 58px);padding:10px}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#000a;display:grid;place-items:center;padding:16px}
+</style>
+<script>
+(function(){try{
+const $$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+Object.assign(A,{
+ tprev(){chosenTeamIndex=(chosenTeamIndex+activeTeamCount-1)%activeTeamCount;render()},
+ tnext(){chosenTeamIndex=(chosenTeamIndex+1)%activeTeamCount;render()},
+ mysq(){const t=S.t.find(x=>x.uid==MY);if(!t)return;let o=$$('sqm');if(o)o.remove();o=document.createElement('div');o.id='sqm';o.className='ov';
+  o.innerHTML='<div class="card" style="width:min(380px,100%);max-height:80vh;overflow:auto;margin:0"><h3>Your squad ('+t.sq.length+'/'+SQ+')</h3>'+([...t.sq].sort((a,b)=>PL[b].v-PL[a].v).map(i=>'<div class="row"><span>'+(PL[i].os?'(OS) ':'')+PL[i].n+'</span><small>'+RL[PL[i].role]+' · '+PL[i].v+'</small></div>').join('')||'<small>No players yet</small>')+'<button class="btn" id="sqx" style="width:100%">Close</button></div>';
+  document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.id=='sqx')o.remove()}}});
+document.addEventListener('change',e=>{const t=e.target,h=t.dataset&&t.dataset.hs;if(!h)return;if(h=='teams')A.setTeamsCount(t.value);else if(h=='cap')A.setCap(t.value);else A.setPool(t.value)});
+
+auc=function(){
+ const pv=$('#app .av'),keep=pv&&S.c&&pv.dataset.f==String(S.c.p)?pv.innerHTML:'',c=S.c,p=PL[c.p],me=S.t.findIndex(t=>t.uid==MY),mt=S.t[me],a=nb(c),ld=c.by>=0?S.t[c.by]:null;
+ app.innerHTML=`<div class="ax"><section class="card ax-pl"><div class="av"></div><div><small>Lot ${S.i+1}/${S.ord.length} · ${RL[p.role]}${p.os?' · ✈ Overseas':''}</small><h2>${p.n}</h2><div>${FL[p.c]||''} ${p.c} · Rating <b>${p.v}</b> ${tags(p)}</div><small>Base ${m(p.b)}</small></div></section>
+ <section class="card ax-bid"><div class="bidbox"><small>Current bid</small><div class="amt">${c.by<0?'—':m(c.bid)}</div><div class="ld" style="color:${ld?ld.col:'var(--mu)'}">${ld?'🔨 '+ld.n:'Waiting for the first bid…'}</div></div><div class="bar"><i id="tb"></i><span id="tt"></span></div>
+ ${me>=0&&c.st=='bid'?`<button class="btn big" data-a="bid" ${c.by==me||!can(mt,c.p,a)?'disabled':''}>Bid ${m(a)}</button>`:''}
+ ${!online&&c.st=='bid'&&c.by!==me?'<button class="sm" data-a="skip" style="width:100%;padding:8px">⏭ Skip this player</button>':''}${c.st!='bid'?stamp(c):''}</section>
+ <div class="ax-t">${S.t.map((t,i)=>`<div class="tp ${i==me?'me':''} ${c.by==i?'lead':''}" style="--cl:${t.col}" data-a="tsq" data-v="${i}"><b>${t.n.split(' ')[0]}</b><span>₹${+(+t.pu).toFixed(1)} · ${t.sq.length}/${SQ}</span>${OSM<99?`<span>OS ${osn(t)}/${OSM}</span>`:''}</div>`).join('')}</div>
+ ${mt?`<button class="btn sq" data-a="mysq">My squad ${mt.sq.length}/${SQ}${OSM<99?` · OS ${osn(mt)}/${OSM}`:''}</button>`:''}</div>`;if(keep){const av=$('#app .av');if(av){av.innerHTML=keep;av.dataset.f=String(c.p)}}};
+
+const _r10=render;render=function(){_r10();document.body.classList.toggle('fit',!S||S.ph=='auc')};
+const tm=$$('tm'),hd=document.querySelector('header');if(tm&&hd)hd.appendChild(tm);
+render();
+}catch(e){console.warn('ui redesign skipped:',e)}})();
+</script>
+<style id="emerald">
+:root:root:root{--bg:#03130d;--cd:#0a2419;--tx:#ecfdf5;--mu:#86b9a2;--ac:#10b981;--bd:#164a35;--ok:#34d399;color-scheme:dark}
+header{background:linear-gradient(90deg,#022c22,#047857)!important}
+#lv{background:#021a12}.av{background:#06281c!important}
+.btn,.sm.sel,.chip.tg{color:#03130d}
+.bz-b{border-color:#10b981}.c2-h{background:#03150f;color:#34d399}.c2-h button{color:#34d399}.c2-m.me{background:rgba(16,185,129,.28)}
+.hm{justify-content:center;gap:14px}
+.pkb{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:2px 0 0;padding:6px 10px;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font:700 14px system-ui;text-align:left;cursor:pointer}.pkb small{color:var(--mu);font-size:11px;font-weight:600}
+.pkc2{width:min(520px,100%);height:100%;display:flex;flex-direction:column;gap:8px;margin:0;padding:12px}
+.pkhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pkhd span{font-size:13px;color:var(--ac);font-weight:700}
+.pkpre{display:flex;gap:6px}.pkpre .sm{margin:0;flex:1;padding:8px 2px}
+.pkscroll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pks{border:1px solid var(--bd);border-radius:10px;background:var(--bg)}.pks.on{border-color:var(--ac)}
+.pkrow{display:flex;align-items:center;gap:10px;padding:8px}
+.pkchk{width:24px;height:24px;border-radius:6px;border:2px solid var(--bd);display:grid;place-items:center;font-weight:900;color:#03130d;flex:none}.pks.on .pkchk{background:var(--ac);border-color:var(--ac)}
+.pkn{flex:1;min-width:0;display:flex;flex-direction:column}.pkn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
+.pkrow .sm{margin:0;padding:6px 10px;font-size:12px}
+.pkpl{padding:0 10px 8px;font-size:12px;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.pkpl div{display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-top:1px solid var(--bd)}.pkpl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pkpl small{color:var(--mu)}#pn summary{cursor:pointer}
+.pkc2 .btn.big{margin:0;animation:none}
+</style>
+<script id="sets">
+(function(){try{
+const $$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let plan=null,pkey='',sel=[],open={};
+const defN=()=>gm=='k'?90:110;
+function upTo(n){let s=0;sel=plan.map(x=>{if(s>=n)return false;s+=x.ids.length;return true})}
+function build(){
+ let ids=PL.map(p=>p.i).filter(i=>pool=='b'||(pool=='l')==PL[i].t.includes('l')).sort((a,b)=>PL[b].v+Math.random()*14-PL[a].v-Math.random()*14);
+ const out=[],push=(l,n)=>out.push({n,ids:l});
+ if(ids.length>=40){const mq=[...ids].sort((a,b)=>PL[b].v-PL[a].v).slice(0,6);push(mq,'Marquee Set');ids=ids.filter(i=>!mq.includes(i))}
+ const gr=gm=='k'?['B','L','A']:['B','W','A','L'],sz=Math.max(3,Math.min(12,Math.round(ids.length/(gr.length*3))));
+ const mix=g=>{const I=g.filter(i=>!PL[i].os).sort((a,b)=>PL[b].v-PL[a].v),O=g.filter(i=>PL[i].os).sort((a,b)=>PL[b].v-PL[a].v),k={};I.forEach((i,x)=>k[i]=(x+.5)/I.length);O.forEach((i,x)=>k[i]=(x+.5)/O.length);return[...g].sort((a,b)=>k[a]-k[b]||PL[b].v-PL[a].v)};
+ const L=gr.map(r=>mix(ids.filter(i=>PL[i].role==r))),cnt=L.map(()=>0);
+ while(L.some(l=>l.length))L.forEach((l,k)=>{if(!l.length)return;cnt[k]++;push(l.splice(0,l.length-sz<2?l.length:sz),(RL[gr[k]]||'Players')+'s '+cnt[k])});
+ return out}
+function ensure(){const k=gm+'|'+pool;if(plan&&pkey===k)return;pkey=k;plan=build();open={};upTo(defN())}
+const total=()=>plan.reduce((n,x,i)=>n+(sel[i]?x.ids.length:0),0),nsel=()=>sel.filter(Boolean).length;
+
+const _bo=window.buildOrd;
+window.buildOrd=function(){
+ if(S.mode=='x')return _bo();
+ ensure();if(!nsel())upTo(defN());
+ const ord=[],sn=[];plan.forEach((x,i)=>{if(sel[i])x.ids.forEach(id=>{ord.push(id);sn.push(x.n)})});
+ S.ord=ord;S.sn=sn};
+
+function drawPk(){const o=$$('pk');if(!o)return;const sc=(o.querySelector('.pkscroll')||{}).scrollTop||0;
+ o.innerHTML=`<div class="card pkc2"><div class="pkhd"><b>Choose players</b><span>${total()} players · ${nsel()} of ${plan.length} sets</span></div>
+ <div class="pkpre">${[40,60,110,150].map(n=>`<button class="sm" data-a="pkN" data-v="${n}">${n}</button>`).join('')}<button class="sm" data-a="pkN" data-v="9999">All</button><button class="sm" data-a="pkN" data-v="0">Clear</button></div>
+ <div class="pkscroll">${plan.map((x,i)=>{const on=sel[i],op=open[i]!==false;return`<div class="pks ${on?'on':''}"><div class="pkrow"><div class="pkchk" data-a="pkTog" data-v="${i}">${on?'✓':''}</div><div class="pkn" data-a="pkTog" data-v="${i}"><b>${esc(x.n)}</b><small>${x.ids.length} players</small></div><button class="sm" data-a="pkView" data-v="${i}">${op?'Hide':'View'}</button></div>${op?`<div class="pkpl">${x.ids.map(j=>`<div><span>${PL[j].os?'(OS) ':''}${esc(PL[j].n)}</span><small>${PL[j].v}</small></div>`).join('')}</div>`:''}</div>`}).join('')}</div>
+ <button class="btn big" data-a="pkDone">Done</button></div>`;
+ const s2=o.querySelector('.pkscroll');if(s2)s2.scrollTop=sc}
+Object.assign(A,{
+ pick(){ensure();let o=$$('pk');if(o)o.remove();o=document.createElement('div');o.id='pk';o.className='ov';document.body.appendChild(o);drawPk()},
+ pkTog(v){sel[+v]=!sel[+v];drawPk()},pkView(v){open[+v]=open[+v]===false;drawPk()},pkN(v){upTo(+v);drawPk()},
+ pkDone(){const o=$$('pk');if(o)o.remove();render()}});
+
+home=function(){
+ const T=ALL_TEAMS.slice(0,activeTeamCount),ct=T[chosenTeamIndex]||T[0],x=gm=='x';if(!x)ensure();
+ const o=(a,v,f)=>a.map(n=>`<option value="${n}" ${String(n)===String(v)?'selected':''}>${f?f(n):n}</option>`).join('');
+ app.innerHTML=`<div class="hm"><input id="nm" placeholder="Your manager name" maxlength="14" value="${esc($('#nm')?.value||'')}">
+ <div class="seg">${[['c','Cricket'],['k','Kabaddi'],['x','Custom']].map(([v,l])=>`<button class="sm ${gm==v?'sel':''}" data-a="setMode" data-v="${v}">${l}</button>`).join('')}</div>
+ <div class="hm-r3"><label>Teams<select data-hs="teams">${o(Array.from({length:12},(_,i)=>i+4),activeTeamCount,n=>n+' teams')}</select></label>${x?'':`<label>Players<button class="pkb" data-a="pick"><span>${total()} players</span><small>${nsel()} sets · tap to choose</small></button></label><label>Pool<select data-hs="pool">${o(['b','l','n'],pool,v=>({b:'Both',l:'Legends',n:'Current'})[v])}</select></label>`}</div>
+ ${x?`<div class="hm-mid">${customForm()}</div>`:''}
+ <div class="tpk"><button class="sm" data-a="tprev">&lsaquo;</button><div class="tpc" style="--cl:${ct[1]}"><i></i><span>${esc(ct[0])}</span><span class="pen" data-a="editTeam" data-v="${chosenTeamIndex}">Edit</span></div><button class="sm" data-a="tnext">&rsaquo;</button></div>
+ <button class="sm ${botsEnabled?'sel':''}" data-a="toggleBots" style="margin:0">AI bots: ${botsEnabled?'ON':'OFF'}</button>
+ <button class="btn big" data-a="solo">Play Solo vs AI</button>
+ ${db?`<div class="hm-on"><button class="btn" data-a="host">Host</button><input id="cd" placeholder="CODE" maxlength="4"><button class="btn" data-a="join">Join</button></div>`:'<small class="mu">Online rooms need an internet connection.</small>'}
+ ${msg?`<p class="err">${esc(msg)}</p>`:''}</div>`};
+render();
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#pn summary');if(m){const d=m.parentNode;setTimeout(()=>{(window.__so=window.__so||{})[d.dataset.k]=d.open},0)}},true);
+}catch(e){console.warn('set picker skipped:',e)}})();
+</script>
+<script id="teamsq">
+(function(){try{
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+A.tsq=v=>{const t=S&&S.t[+v];if(!t)return;const sd={};(S.sold||[]).forEach(x=>{if(x.t==+v)sd[x.p]=x.b});
+ let o=document.getElementById('sqm');if(o)o.remove();o=document.createElement('div');o.id='sqm';o.className='ov';
+ const os=t.sq.filter(i=>PL[i].os).length;
+ o.innerHTML='<div class="card" style="width:min(380px,100%);max-height:80vh;overflow:auto;margin:0"><h3 style="color:'+t.col+'">'+esc(t.n)+'</h3><small>'+t.sq.length+'/'+SQ+' players'+(OSM<99?' · Overseas '+os+'/'+OSM:'')+' · Purse '+m(t.pu)+'</small>'+
+  ([...t.sq].sort((a,b)=>PL[b].v-PL[a].v).map(i=>'<div class="row"><span>'+(PL[i].os?'(OS) ':'')+esc(PL[i].n)+'</span><small>'+RL[PL[i].role]+' · '+PL[i].v+(sd[i]!=null?' · '+m(sd[i]):'')+'</small></div>').join('')||'<p><small>No players yet</small></p>')+
+  '<button class="btn" id="sqx" style="width:100%">Close</button></div>';
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.id=='sqx')o.remove()}};
+}catch(e){console.warn('team squad skipped:',e)}})();
 </script>
 </body>
 </html>
