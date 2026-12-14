@@ -924,8 +924,8 @@ $('#bk').onclick=()=>{if(!S||confirm('Go back to the home page? An auction in pr
 function voice(t,now){if(!snd||!window.speechSynthesis)return;if(now)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.08;u.pitch=.85;const vs=speechSynthesis.getVoices(),v=vs.find(x=>/en[-_]IN/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
 const cr=n=>n+' crore',CN={IN:'India',AU:'Australia',GB:'England',SA:'South Africa',NZ:'New Zealand',WI:'West Indies',AF:'Afghanistan',SL:'Sri Lanka',BD:'Bangladesh',IR:'Iran',KR:'Korea'};
 function setsHtml(){if(!S||!S.sn)return'<p><small>Sets appear once the auction starts.</small></p>';const so=window.__so=window.__so||{},sd={};(S.sold||[]).forEach(x=>sd[x.p]=x);const nms=[...new Set(S.sn)],cur=S.ph=='auc'?S.sn[S.i]:null,done=S.ph!='auc'?nms.length:nms.indexOf(cur);return`<p><b>${done} of ${nms.length} sets completed</b><br><small>Tap a set to see its players</small></p>`+nms.map((nm,k)=>{const ix=S.sn.map((x,i)=>x==nm?i:-1).filter(i=>i>=0),dn=ix.filter(i=>S.ph!='auc'||i<S.i).length,st=k<done?'Done':k==done&&cur?'Now':'Next',op=so[k]===undefined?(k==done&&!!cur):so[k];return`<details data-k="${k}" ${op?'open':''}><summary class="r"><span>${nm}</span><span>${dn}/${ix.length} · ${st}</span></summary>`+ix.map(i=>{const id=S.ord[i],x=sd[id],t=i<S.i||S.ph!='auc'?(x?S.t[x.t].n.split(' ')[0]+' '+m(x.b):'Unsold'):i==S.i?'On the block':'';return`<div class="r" style="font-size:12px;padding-left:12px"><span>${PL[id].n}</span><span>${t}</span></div>`}).join('')+'</details>'}).join('')}
-function drawP(){if(PN.style.display!='block')return;const sold={};(S&&S.sold||[]).forEach(s=>sold[s.p]=s);const rk=[...PL].sort((a,b)=>b.v-a.v);
-let h='<div style="display:flex;justify-content:space-between"><b>📋 Players</b><button class="sm" id="px">✕</button></div><div><button class="sm '+(tab=='r'?'sel':'')+'" data-tb="r">Rankings ('+PL.length+')</button><button class="sm '+(tab=='s'?'sel':'')+'" data-tb="s">Sold ('+((S&&S.sold)||[]).length+')</button><button class="sm '+(tab=='e'?'sel':'')+'" data-tb="e">Sets</button></div>';
+function drawP(){if(PN.style.display!='block')return;const sold={};(S&&S.sold||[]).forEach(s=>sold[s.p]=s);const inA=!!(S&&S.ph=='auc'&&S.ord),oa=inA?new Set(S.ord):null;if(inA!==!!window.__wa){window.__wa=inA;tab=inA?'e':'r'}const rk=[...PL].filter(p=>!oa||oa.has(p.i)).sort((a,b)=>b.v-a.v);
+let h='<div style="display:flex;justify-content:space-between"><b>📋 Players</b><button class="sm" id="px">✕</button></div><div><button class="sm '+(tab=='r'?'sel':'')+'" data-tb="r">Rankings ('+rk.length+')</button><button class="sm '+(tab=='s'?'sel':'')+'" data-tb="s">Sold ('+((S&&S.sold)||[]).length+')</button><button class="sm '+(tab=='e'?'sel':'')+'" data-tb="e">Sets</button></div>';
 if(tab=='r')h+=rk.map((p,i)=>{const s=sold[p.i];return`<div class="r"><span>${i+1}. ${FL[p.c]||''} <b>${p.n}</b> <small>${RL[p.role]}${p.t.includes('l')?' · Legend':''}</small></span><span>${p.v}${s?`<br><small>${S.t[s.t].n.split(' ')[0]} ${m(s.b)}</small>`:''}</span></div>`}).join('');
 else if(tab=='e')h+=setsHtml();else h+=((S&&S.sold)||[]).slice().reverse().map(s=>`<div class="r"><span>${PL[s.p].n}<br><small>${S.t[s.t].n}</small></span><b>${m(s.b)}</b></div>`).join('')||'<p><small>No players sold yet.</small></p>';
 PN.innerHTML=h}
@@ -1212,7 +1212,9 @@ body.fit #lv{display:none!important}
 /* tighter team tiles for 15 teams */
 .tp{padding:2px 5px;font-size:10px;line-height:1.15}.tp b{font-size:11px}
 .onl{font-size:12px;font-weight:700;color:var(--ac);min-height:16px}
-.pkpre .sm{font-size:12px;padding:7px 4px}.pkt{flex-wrap:wrap}.pkt .sm{flex:1 0 auto}
+.pkpre .sm{font-size:12px;padding:7px 4px}
+body.inauc #pl{display:none}
+.ax-b{display:flex;gap:6px;margin:0 58px 0 0}.ax-b .btn{flex:1;margin:0!important;width:auto!important}.pkt{flex-wrap:wrap}.pkt .sm{flex:1 0 auto}
 </style>
 <script>
 (function(){try{
@@ -1284,7 +1286,7 @@ auc=function(){
  ${me>=0&&c.st=='bid'?`<button class="btn big" data-a="bid" ${c.by==me||!can(mt,c.p,a)?'disabled':''}>Bid ${m(a)}</button>`:''}
  ${!online&&c.st=='bid'&&c.by!==me?'<button class="sm" data-a="skip" style="width:100%;padding:8px">⏭ Skip this player</button>':''}${c.st!='bid'?stamp(c):''}</section>
  <div class="ax-t">${S.t.map((t,i)=>`<div class="tp ${i==me?'me':''} ${c.by==i?'lead':''}" style="--cl:${t.col}" data-a="tsq" data-v="${i}"><b>${esc(t.n.split(' ')[0])}</b><span>₹${+(+t.pu).toFixed(1)} · ${t.sq.length}/${SQ}</span>${OSM<99?`<span>OS ${osn(t)}/${OSM}</span>`:''}</div>`).join('')}</div>
- ${mt?`<button class="btn sq" data-a="mysq">My squad ${mt.sq.length}/${SQ}${OSM<99?` · OS ${osn(mt)}/${OSM}`:''}</button>`:''}</div>`;
+ <div class="ax-b">${mt?`<button class="btn sq" data-a="mysq">My squad ${mt.sq.length}/${SQ}${OSM<99?` · OS ${osn(mt)}/${OSM}`:''}</button>`:''}<button class="btn" data-a="plOpen">📋 Players</button></div></div>`;
  if(keep){const av=$('#app .av');if(av){av.innerHTML=keep;av.dataset.f=String(c.p)}}};
 
 /* ---------- Online Auction: random players, 3 room sizes ---------- */
@@ -1383,12 +1385,17 @@ Object.assign(A,{
  svDo(v){if(!saveNow()){const e=$$('sve');if(e)e.textContent='Storage is full. Delete an old saved auction first.';return}
   if(v=='exit'){location.reload();return}rmo('svd');unpause();const b=$$('svb');if(b){b.textContent='✅ Saved';setTimeout(()=>{b.textContent='💾 Save'},2000)}}});
 {const b=document.createElement('button');b.id='svb';b.textContent='💾 Save';b.dataset.a='svOpen';b.style.display='none';const k=$$('bk');if(k)k.after(b)}
+A.plOpen=()=>{const b=$$('pl');if(b)b.click()};
+/* keep a saved auction up to date automatically */
+const autoSave=()=>{try{if(curSave&&S&&S.ph=='auc'&&host&&!online&&!paused)saveNow()}catch(e){}};
+setInterval(autoSave,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSave()});addEventListener('pagehide',autoSave);
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 setInterval(()=>{try{const b=$$('svb');if(b)b.style.display=S&&S.ph=='auc'&&host&&!online?'':'none';
  if(curSave&&S&&(S.ph=='xi'||S.ph=='res')){putSaves(loadSaves().filter(x=>x.id!==curSave));curSave=null}}catch(e){}},500);
 
 /* Host can also change the player selection from the lobby */
 const _r11=render;
-render=function(){_r11();try{if(S&&S.ph=='lobby'&&host&&S.mode!='x'){const b=document.querySelector('#app [data-a=start]');if(b&&!$$('pkl-b'))b.insertAdjacentHTML('beforebegin','<button id="pkl-b" class="btn" data-a="pick">📋 Choose players ('+PSel.size+')</button> ')}}catch(e){}};
+render=function(){_r11();try{document.body.classList.toggle('inauc',!!(S&&S.ph=='auc'))}catch(e){}try{if(S&&S.ph=='lobby'&&host&&S.mode!='x'){const b=document.querySelector('#app [data-a=start]');if(b&&!$$('pkl-b'))b.insertAdjacentHTML('beforebegin','<button id="pkl-b" class="btn" data-a="pick">📋 Choose players ('+PSel.size+')</button> ')}}catch(e){}};
 render();
 }catch(e){console.warn('auction update skipped:',e)}})();
 </script>
