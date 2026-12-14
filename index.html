@@ -1187,5 +1187,111 @@ A.tsq=v=>{const t=S&&S.t[+v];if(!t)return;const sd={};(S.sold||[]).forEach(x=>{i
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.id=='sqx')o.remove()}};
 }catch(e){console.warn('team squad skipped:',e)}})();
 </script>
+<!-- AUCTION ARENA UPDATE
+     Paste this whole block right before </body> (after the last </script>). -->
+<style id="upd1">
+/* 1) Top toolbar always visible: body never scrolls, the app area scrolls instead */
+body.fit{position:fixed;top:env(safe-area-inset-top,0px);right:0;bottom:env(safe-area-inset-bottom,0px);left:0;height:auto;width:100%}
+body.fit #app{overflow-y:auto;overflow-x:hidden}
+body.fit #lv{display:none!important}
+.ax{flex:1 0 auto;min-height:0}
+/* 2) Auctioneer keeps animating, speech bubble removed */
+.bz-b{display:none!important}
+.ax-bid{display:grid!important;grid-template-columns:74px 1fr;grid-template-areas:"b led" "bar bar" "btn btn" "sk sk";gap:6px 8px;align-items:center;flex:none}
+.ax-bid .bz-wrap{grid-area:b;justify-content:center;margin:0!important}
+.ax-bid .bz-svg{display:block!important;width:72px!important;height:88px!important}
+.ax-bid .bar{grid-area:bar;margin:0}
+.ax-bid .btn.big{grid-area:btn}
+.ax-bid [data-a=skip]{grid-area:sk}
+/* LED board */
+.led{grid-area:led;margin:0!important;padding:6px 10px;border-radius:10px;border:2px solid #1c2a22;text-align:left!important;font-family:ui-monospace,Menlo,Consolas,monospace;background:radial-gradient(#0009 1px,transparent 1.3px) 0 0/4px 4px,#040a06;box-shadow:inset 0 0 14px #000}
+.led-t{display:flex;justify-content:space-between;font-size:10px;color:#34d399;letter-spacing:1px}
+.led-a{font-size:clamp(26px,6.5vh,40px);font-weight:900;line-height:1.1;color:#ffb000;text-shadow:0 0 8px #ffb000aa}
+.led-l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#34d399;text-shadow:0 0 6px #34d39988;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led-l i{width:10px;height:10px;border-radius:50%;flex:none}
+/* tighter team tiles for 15 teams */
+.tp{padding:2px 5px;font-size:10px;line-height:1.15}.tp b{font-size:11px}
+.onl{font-size:12px;font-weight:700;color:var(--ac);min-height:16px}
+.pkpre .sm{font-size:12px;padding:7px 4px}.pkt{flex-wrap:wrap}.pkt .sm{flex:1 0 auto}
+</style>
+<script>
+(function(){try{
+const $$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Online count (presence) ---------- */
+let ONL=null,lastP=-1,pr=null;
+const onlTxt=()=>ONL?'🟢 '+ONL.tot+' online · 🎮 '+ONL.pl+' in game':'';
+try{if(db){pr=db.ref('presence/'+MY);
+ db.ref('.info/connected').on('value',s=>{if(s.val()){pr.onDisconnect().remove();lastP=S?1:0;pr.set({p:lastP,t:Date.now()})}});
+ db.ref('presence').on('value',s=>{const v=s.val()||{};let tot=0,pl=0;for(const k in v){tot++;if(v[k]&&v[k].p)pl++}ONL={tot,pl};const e=$$('onl');if(e)e.textContent=onlTxt()},()=>{})}}catch(e){}
+setInterval(()=>{try{if(!pr)return;const p=S?1:0;if(p!==lastP){lastP=p;pr.update({p})}}catch(e){}},2000);
+
+/* ---------- Player selection: sets by role (tick a set, or View and tick players) ---------- */
+let PSel=new Set(),psKey='',plan=null,open={};
+const ROLES=()=>gm=='k'?[['B','Raiders'],['L','Defenders'],['A','All-rounders']]:[['B','Batters'],['W','Wicket-keepers'],['A','All-rounders'],['L','Bowlers']];
+function build(){
+ const ids=PL.map(p=>p.i).filter(i=>pool=='b'||(pool=='l')==PL[i].t.includes('l'));
+ const lists=ROLES().map(([r,nm])=>{const l=ids.filter(i=>PL[i].role==r).sort((a,b)=>PL[b].v-PL[a].v||a-b),out=[];
+  while(l.length)out.push(l.splice(0,l.length-10<3?l.length:10));
+  return out.map((x,k)=>({n:nm+' '+(k+1),ids:x}))});
+ const out=[];for(let r=0;lists.some(l=>r<l.length);r++)lists.forEach(l=>{if(l[r])out.push(l[r])});return out}
+const topN=n=>new Set(plan.flatMap(s=>s.ids).sort((a,b)=>PL[b].v-PL[a].v||a-b).slice(0,n));
+function ensurePS(){if(gm=='x')return;const k=gm+'|'+pool;if(psKey!==k||!plan){psKey=k;plan=build();open={};PSel=topN(gm=='k'?90:110)}}
+function drawPk(){const o=$$('pk');if(!o)return;const sc=(o.querySelector('.pkscroll')||{}).scrollTop||0,ns=plan.filter(s=>s.ids.some(i=>PSel.has(i))).length;
+ o.innerHTML=`<div class="card pkc2"><div class="pkhd"><b>Choose players</b><span>${PSel.size} players · ${ns} of ${plan.length} sets</span></div>
+ <div class="pkpre">${[40,60,110,150].map(n=>`<button class="sm" data-a="pkN" data-v="${n}">${n}</button>`).join('')}<button class="sm" data-a="pkN" data-v="9999">All</button><button class="sm" data-a="pkN" data-v="0">Clear</button></div>
+ <div class="pkscroll">${plan.map((s,k)=>{const c=s.ids.filter(i=>PSel.has(i)).length,op=!!open[k];return`<div class="pks ${c?'on':''}"><div class="pkrow"><div class="pkchk" data-a="pkSet" data-v="${k}">${c==s.ids.length?'✓':c?'–':''}</div><div class="pkn" data-a="pkSet" data-v="${k}"><b>${esc(s.n)}</b><small>${c}/${s.ids.length} players</small></div><button class="sm" data-a="pkView" data-v="${k}">${op?'Hide':'View'}</button></div>${op?`<div class="pkpl">${s.ids.map(j=>`<div data-a="pkp" data-v="${j}" style="cursor:pointer"><span>${PSel.has(j)?'☑':'☐'} ${PL[j].os?'(OS) ':''}${esc(PL[j].n)}</span><small>${PL[j].v}</small></div>`).join('')}</div>`:''}</div>`}).join('')}</div>
+ <small>Sets are grouped by role. Tick a set, or tap View to pick single players.</small><button class="btn big" data-a="pkDone">Done</button></div>`;
+ const s2=o.querySelector('.pkscroll');if(s2)s2.scrollTop=sc}
+Object.assign(A,{
+ pick(){ensurePS();let o=$$('pk');if(o)o.remove();o=document.createElement('div');o.id='pk';o.className='ov';document.body.appendChild(o);drawPk()},
+ pkSet(v){const s=plan[+v],all=s.ids.every(i=>PSel.has(i));s.ids.forEach(i=>all?PSel.delete(i):PSel.add(i));drawPk()},
+ pkView(v){open[+v]=!open[+v];drawPk()},
+ pkp(v){v=+v;PSel.has(v)?PSel.delete(v):PSel.add(v);drawPk()},
+ pkN(v){PSel=+v?topN(+v):new Set();drawPk()},
+ pkDone(){const o=$$('pk');if(o)o.remove();render()}});
+
+const _bo=window.buildOrd;
+window.buildOrd=function(){
+ if(S.mode=='x')return _bo();
+ ensurePS();
+ const any=PSel.size>=2,ord=[],sn=[];
+ plan.forEach(s=>s.ids.forEach(i=>{if(!any||PSel.has(i)){ord.push(i);sn.push(s.n)}}));
+ S.ord=ord;S.sn=sn};
+
+/* ---------- Home screen ---------- */
+home=function(){
+ ensurePS();
+ const T=ALL_TEAMS.slice(0,activeTeamCount),ct=T[chosenTeamIndex]||T[0],x=gm=='x';
+ const opts=Array.from({length:12},(_,i)=>i+4).map(n=>`<option value="${n}" ${n===activeTeamCount?'selected':''}>${n} teams</option>`).join('');
+ app.innerHTML=`<div class="hm"><div class="onl" id="onl">${onlTxt()}</div><input id="nm" placeholder="Your manager name" maxlength="14" value="${esc($('#nm')?.value||'')}">
+ <div class="seg">${[['c','Cricket'],['k','Kabaddi'],['x','Custom']].map(([v,l])=>`<button class="sm ${gm==v?'sel':''}" data-a="setMode" data-v="${v}">${l}</button>`).join('')}</div>
+ <div class="hm-r3"><label>Teams<select data-hs="teams">${opts}</select></label>${x?'':`<label>Auction players<button class="pkb" data-a="pick"><span>${PSel.size} of ${PL.length}</span><small>Tap to choose · sets by role</small></button></label><label>Pool<select data-hs="pool">${['b','l','n'].map(v=>`<option value="${v}" ${pool===v?'selected':''}>${({b:'Both',l:'Legends',n:'Current'})[v]}</option>`).join('')}</select></label>`}</div>
+ ${x?`<div class="hm-mid">${customForm()}</div>`:''}
+ <div class="tpk"><button class="sm" data-a="tprev">&lsaquo;</button><div class="tpc" style="--cl:${ct[1]}"><i></i><span>${esc(ct[0])}</span><span class="pen" data-a="editTeam" data-v="${chosenTeamIndex}">Edit</span></div><button class="sm" data-a="tnext">&rsaquo;</button></div>
+ <button class="sm ${botsEnabled?'sel':''}" data-a="toggleBots" style="margin:0">AI bots: ${botsEnabled?'ON':'OFF'}</button>
+ <button class="btn big" data-a="solo">Play Solo vs AI</button>
+ ${db?`<div class="hm-on"><button class="btn" data-a="host">Host</button><input id="cd" placeholder="CODE" maxlength="4"><button class="btn" data-a="join">Join</button></div>`:'<small class="mu">Online rooms need an internet connection.</small>'}
+ ${msg?`<p class="err">${esc(msg)}</p>`:''}</div>`};
+
+/* ---------- Auction screen: LED board beside the auctioneer ---------- */
+auc=function(){
+ const pv=$('#app .av'),keep=pv&&S.c&&pv.dataset.f==String(S.c.p)?pv.innerHTML:'',c=S.c,p=PL[c.p],me=S.t.findIndex(t=>t.uid==MY),mt=S.t[me],a=nb(c),ld=c.by>=0?S.t[c.by]:null;
+ app.innerHTML=`<div class="ax"><section class="card ax-pl"><div class="av"></div><div><small>${RL[p.role]}${p.os?' · ✈ Overseas':''}</small><h2>${esc(p.n)}</h2><div>${FL[p.c]||''} ${p.c} · Rating <b>${p.v}</b> ${tags(p)}</div><small>Base ${m(p.b)}</small></div></section>
+ <section class="card ax-bid"><div class="bidbox led"><div class="led-t"><span>LOT ${S.i+1}/${S.ord.length}</span><span>NEXT ${m(a)}</span></div><div class="led-a">${c.by<0?'- - -':m(c.bid)}</div><div class="led-l">${ld?`<i style="background:${ld.col}"></i>${esc(ld.n)}`:'Waiting for first bid'}</div></div>
+ <div class="bar"><i id="tb"></i><span id="tt"></span></div>
+ ${me>=0&&c.st=='bid'?`<button class="btn big" data-a="bid" ${c.by==me||!can(mt,c.p,a)?'disabled':''}>Bid ${m(a)}</button>`:''}
+ ${!online&&c.st=='bid'&&c.by!==me?'<button class="sm" data-a="skip" style="width:100%;padding:8px">⏭ Skip this player</button>':''}${c.st!='bid'?stamp(c):''}</section>
+ <div class="ax-t">${S.t.map((t,i)=>`<div class="tp ${i==me?'me':''} ${c.by==i?'lead':''}" style="--cl:${t.col}" data-a="tsq" data-v="${i}"><b>${esc(t.n.split(' ')[0])}</b><span>₹${+(+t.pu).toFixed(1)} · ${t.sq.length}/${SQ}</span>${OSM<99?`<span>OS ${osn(t)}/${OSM}</span>`:''}</div>`).join('')}</div>
+ ${mt?`<button class="btn sq" data-a="mysq">My squad ${mt.sq.length}/${SQ}${OSM<99?` · OS ${osn(mt)}/${OSM}`:''}</button>`:''}</div>`;
+ if(keep){const av=$('#app .av');if(av){av.innerHTML=keep;av.dataset.f=String(c.p)}}};
+
+/* Host can also change the player selection from the lobby */
+const _r11=render;
+render=function(){_r11();try{if(S&&S.ph=='lobby'&&host&&S.mode!='x'){const b=document.querySelector('#app [data-a=start]');if(b&&!$$('pkl-b'))b.insertAdjacentHTML('beforebegin','<button id="pkl-b" class="btn" data-a="pick">📋 Choose players ('+PSel.size+')</button> ')}}catch(e){}};
+render();
+}catch(e){console.warn('auction update skipped:',e)}})();
+</script>
+
 </body>
 </html>
