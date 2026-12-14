@@ -1271,6 +1271,7 @@ home=function(){
  <div class="tpk"><button class="sm" data-a="tprev">&lsaquo;</button><div class="tpc" style="--cl:${ct[1]}"><i></i><span>${esc(ct[0])}</span><span class="pen" data-a="editTeam" data-v="${chosenTeamIndex}">Edit</span></div><button class="sm" data-a="tnext">&rsaquo;</button></div>
  <button class="sm ${botsEnabled?'sel':''}" data-a="toggleBots" style="margin:0">AI bots: ${botsEnabled?'ON':'OFF'}</button>
  <button class="btn big" data-a="solo">Play Solo vs AI</button>
+ ${db&&gm!='x'?'<button class="btn big" data-a="mmOpen" style="background:#6366f1;color:#fff">🌐 Online Auction · random players</button>':''}
  ${db?`<div class="hm-on"><button class="btn" data-a="host">Host</button><input id="cd" placeholder="CODE" maxlength="4"><button class="btn" data-a="join">Join</button></div>`:'<small class="mu">Online rooms need an internet connection.</small>'}
  ${msg?`<p class="err">${esc(msg)}</p>`:''}</div>`};
 
@@ -1285,6 +1286,53 @@ auc=function(){
  <div class="ax-t">${S.t.map((t,i)=>`<div class="tp ${i==me?'me':''} ${c.by==i?'lead':''}" style="--cl:${t.col}" data-a="tsq" data-v="${i}"><b>${esc(t.n.split(' ')[0])}</b><span>₹${+(+t.pu).toFixed(1)} · ${t.sq.length}/${SQ}</span>${OSM<99?`<span>OS ${osn(t)}/${OSM}</span>`:''}</div>`).join('')}</div>
  ${mt?`<button class="btn sq" data-a="mysq">My squad ${mt.sq.length}/${SQ}${OSM<99?` · OS ${osn(mt)}/${OSM}`:''}</button>`:''}</div>`;
  if(keep){const av=$('#app .av');if(av){av.innerHTML=keep;av.dataset.f=String(c.p)}}};
+
+/* ---------- Online Auction: random players, 3 room sizes ---------- */
+const MM={s:{l:'Small',teams:4,n:110},m:{l:'Medium',teams:6,n:180},g:{l:'Large',teams:10,n:220}};
+let mmRef=null,mmWait=null,mmBusy=false,mmTk=0,mmMiss={};
+const mmCard=h=>{let o=$$('mmo');if(!o){o=document.createElement('div');o.id='mmo';o.className='ov';document.body.appendChild(o)}o.innerHTML='<div class="card c" style="width:min(360px,100%);margin:0">'+h+'</div>'};
+Object.assign(A,{
+ mmOpen(){if(!db||S)return;mmCard('<h3>🌐 Online Auction</h3><p class="mu">Play with random players. Empty seats are filled by AI bots.</p>'+Object.entries(MM).map(([k,c])=>`<button class="btn" data-a="mmGo" data-v="${k}" style="width:100%"><b>${c.l} Auction</b><br><span style="font-size:12px">${c.teams} teams · ${c.n} players</span></button>`).join('')+'<button class="btn" data-a="mmX" style="width:100%;background:var(--bd);color:var(--tx)">Cancel</button>')},
+ mmX(){const o=$$('mmo');if(o)o.remove()},
+ mmGo(v){mm(v,0)},
+ mmCancel(){try{if(mmRef)mmRef.remove()}catch(e){}setTimeout(()=>location.reload(),200)}});
+async function mm(type,tries){
+ const cfg=MM[type];if(!db||S)return;
+ if(tries>3){mmCard('<h3>No room found</h3><p class="mu">Please try again.</p><button class="btn" data-a="mmX">OK</button>');return}
+ mmCard('<h3>Finding players…</h3><p class="mu">'+cfg.l+' auction · '+cfg.teams+' teams</p><button class="btn" data-a="mmCancel" style="background:var(--bd);color:var(--tx)">Cancel</button>');
+ if(gm!='c')A.setMode('c');pool='b';activeTeamCount=cfg.teams;botsEnabled=true;if(chosenTeamIndex>=cfg.teams)chosenTeamIndex=0;
+ try{
+  const ref=db.ref('mm/'+type),v=(await ref.once('value')).val();
+  if(v&&Date.now()-v.ts<100000){
+   let s0=null;try{s0=JSON.parse((await db.ref('rooms/'+v.code).once('value')).val().j)}catch(e){}
+   if(s0&&s0.ph=='lobby'&&s0.t.some(t=>!t.uid))return mmJoin(v.code,type,tries);
+   ref.remove().catch(()=>{})}
+  await A.host();if(!S||!S.code)throw 0;
+  const code=S.code;S.mm={type,t0:Date.now()};
+  const r=await ref.transaction(c=>(c&&Date.now()-c.ts<100000)?undefined:{code,ts:Date.now()});
+  if(!r.committed){doc.off();await db.ref('rooms/'+code).remove();S=null;online=host=false;doc=null;render();return mm(type,tries+1)}
+  mmRef=ref;ref.onDisconnect().remove();ensurePS();PSel=topN(cfg.n);sync()
+ }catch(e){mmCard('<h3>Could not start</h3><p class="mu">Check your connection and try again.</p><button class="btn" data-a="mmX">OK</button>')}}
+function mmJoin(code,type,tries){
+ online=true;host=false;doc=db.ref('rooms/'+code);
+ doc.on('value',s=>{const d=s.val();if(d&&d.j){S=JSON.parse(d.j);render()}});
+ send({type:'join',nm:nm(),team:chosenTeamIndex});mmWait={t:Date.now(),type,tries}}
+function mmLobby(){const o=$$('mmo');if(o)o.remove();const c=MM[S.mm.type],hum=S.t.filter(t=>t.uid).length;
+ app.innerHTML=`<div class="card c"><h2>🌐 ${c.l} Auction</h2><p class="mu">${c.teams} teams · ${c.n} players · empty seats are played by AI</p><p><b>${hum}/${S.t.length}</b> players joined · starts when full or in max <b id="mmT"></b></p>${S.t.map(t=>`<div class="tm ${t.uid==MY?'me':''}" style="--cl:${t.col}"><b>${esc(t.n)}</b><span>${t.uid?'👤 '+esc(t.nm||'Manager')+(t.uid==MY?' (you)':''):'🤖 waiting…'}</span></div>`).join('')}<button class="btn" data-a="mmCancel" style="background:var(--bd);color:var(--tx)">Leave</button></div>`}
+async function mmStart(){if(mmBusy)return;mmBusy=true;try{
+ if(mmRef){mmRef.remove().catch(()=>{});mmRef=null}
+ try{const v=(await db.ref('presence').once('value')).val();if(v&&v[MY])S.t.forEach(t=>{if(t.uid&&t.uid!==MY&&!v[t.uid]){t.ai=true;t.uid=null;t.nm=''}})}catch(e){}
+ A.start()}finally{mmBusy=false}}
+async function mmDrop(){try{const v=(await db.ref('presence').once('value')).val();if(!v||!v[MY]||!S)return;let ch=0;
+ S.t.forEach(t=>{if(!t.uid||t.ai||t.uid===MY)return;if(v[t.uid]){mmMiss[t.uid]=0;return}mmMiss[t.uid]=(mmMiss[t.uid]||0)+1;if(mmMiss[t.uid]>=4){t.ai=true;log(t.n+' is now played by AI');ch=1}});if(ch)sync()}catch(e){}}
+setInterval(()=>{try{
+ if(mmWait){if(S&&S.t.some(t=>t.uid==MY))mmWait=null;else if(Date.now()-mmWait.t>7000){const w=mmWait;mmWait=null;doc.off();S=null;online=false;doc=null;render();mm(w.type,w.tries+1)}}
+ if(host&&online&&S&&S.mm){const hum=S.t.filter(t=>t.uid).length,el=(Date.now()-S.mm.t0)/1000;
+  if(S.ph=='lobby'){const full=hum>=S.t.length;if(full&&mmRef){mmRef.remove().catch(()=>{});mmRef=null}if(full||(el>=30&&hum>=2)||el>=60)mmStart()}
+  else if(S.ph=='auc'){if(++mmTk%5==0)mmDrop()}
+  else if(S.ph=='xi'&&S.t1&&Date.now()-S.t1>90000)A.force()}
+ const e=$$('mmT');if(e&&S&&S.mm)e.textContent=Math.max(0,60-Math.floor((Date.now()-S.mm.t0)/1000))+'s'}catch(e){}},1000);
+const _r12=render;render=function(){_r12();try{if(S&&S.mm&&S.ph=='lobby')mmLobby()}catch(e){}};
 
 /* Host can also change the player selection from the lobby */
 const _r11=render;
