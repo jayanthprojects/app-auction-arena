@@ -1318,7 +1318,7 @@ function mmJoin(code,type,tries){
  doc.on('value',s=>{const d=s.val();if(d&&d.j){S=JSON.parse(d.j);render()}});
  send({type:'join',nm:nm(),team:chosenTeamIndex});mmWait={t:Date.now(),type,tries}}
 function mmLobby(){const o=$$('mmo');if(o)o.remove();const c=MM[S.mm.type],hum=S.t.filter(t=>t.uid).length;
- app.innerHTML=`<div class="card c"><h2>🌐 ${c.l} Auction</h2><p class="mu">${c.teams} teams · ${c.n} players · empty seats are played by AI</p><p><b>${hum}/${S.t.length}</b> players joined · starts when full or in max <b id="mmT"></b></p>${S.t.map(t=>`<div class="tm ${t.uid==MY?'me':''}" style="--cl:${t.col}"><b>${esc(t.n)}</b><span>${t.uid?'👤 '+esc(t.nm||'Manager')+(t.uid==MY?' (you)':''):'🤖 waiting…'}</span></div>`).join('')}<button class="btn" data-a="mmCancel" style="background:var(--bd);color:var(--tx)">Leave</button></div>`}
+ app.innerHTML=`<div class="card c"><h2>🌐 ${c.l} Auction</h2><p class="mu">${c.teams} teams · ${c.n} players · empty seats are played by AI</p><p><b>${hum}/${S.t.length}</b> players joined · starts when full or in max <b id="mmT"></b></p>${S.t.map(t=>`<div class="tm ${t.uid==MY?'me':''}" style="--cl:${t.col}"><b>${esc(t.n)}</b><span>${t.uid?'👤 '+esc(t.nm||'Manager')+(t.uid==MY?' (you)':''):'🤖 waiting…'}</span>${t.uid==MY?renBtn:''}</div>`).join('')}<button class="btn" data-a="mmCancel" style="background:var(--bd);color:var(--tx)">Leave</button></div>`}
 async function mmStart(){if(mmBusy)return;mmBusy=true;try{
  if(mmRef){mmRef.remove().catch(()=>{});mmRef=null}
  try{const v=(await db.ref('presence').once('value')).val();if(v&&v[MY])S.t.forEach(t=>{if(t.uid&&t.uid!==MY&&!v[t.uid]){t.ai=true;t.uid=null;t.nm=''}})}catch(e){}
@@ -1333,6 +1333,21 @@ setInterval(()=>{try{
   else if(S.ph=='xi'&&S.t1&&Date.now()-S.t1>90000)A.force()}
  const e=$$('mmT');if(e&&S&&S.mm)e.textContent=Math.max(0,60-Math.floor((Date.now()-S.mm.t0)/1000))+'s'}catch(e){}},1000);
 const _r12=render;render=function(){_r12();try{if(S&&S.mm&&S.ph=='lobby')mmLobby()}catch(e){}};
+
+/* ---------- Hosted room lobby: pick your team + rename it ---------- */
+const renSeen={},_hs2=hostSnap;
+hostSnap=function(d){try{if(d&&S&&S.ph=='lobby')for(const k in d){if(k.slice(0,2)!='a_')continue;let a;try{a=JSON.parse(d[k])}catch(e){continue}
+ if(a.type!='ren'||renSeen[k]===a.k)continue;renSeen[k]=a.k;const t=S.t.find(x=>x.uid===k.slice(2)),n=String(a.name||'').trim().slice(0,22);if(t&&n){t.n=n;sync()}}}catch(e){}_hs2(d)};
+A.ren=()=>{const i=S.t.findIndex(t=>t.uid==MY);if(i<0)return;let o=$$('rno');if(o)o.remove();o=document.createElement('div');o.id='rno';o.className='ov';
+ o.innerHTML='<div class="card c" style="width:min(340px,100%);margin:0"><h3>Edit team name</h3><input id="rnn" maxlength="22" style="width:100%"><br><button class="btn" id="rns">Save</button><button class="btn" id="rnx" style="background:var(--bd);color:var(--tx)">Cancel</button></div>';
+ document.body.appendChild(o);const n=$$('rnn');n.value=S.t[i].n;n.focus();$$('rnx').onclick=()=>o.remove();
+ $$('rns').onclick=()=>{const v=n.value.trim().slice(0,22);o.remove();if(!v)return;if(host){S.t[i].n=v;sync()}else send({type:'ren',name:v})}};
+const renBtn='<button class="sm" data-a="ren" style="margin-left:8px">✏️ Rename</button>';
+lob=function(){
+ const me=S.t.findIndex(t=>t.uid==MY);
+ app.innerHTML=`<div class="card c"><h2>Lobby · Room Code <span style="color:var(--ac)">${S.code}</span></h2><p class="mu">Tap <b>Take Team</b> on an open slot to choose your franchise. Use ✏️ to rename your team.</p>`+
+ S.t.map((t,i)=>`<div class="tm ${i==me?'me':''}" style="--cl:${t.col}"><b>${esc(t.n)}</b><span>${t.uid?'👤 '+esc(t.nm)+(i==me?' (you)':''):t.ai?'🤖 AI':'Open slot'}</span>${i==me?renBtn:''}${!t.uid&&me>=0?`<button class="sm" onclick="send({type:'seat',team:${i}})" style="margin-left:8px">Take Team</button>`:''}</div>`).join('')+
+ (host?'<button class="btn" data-a="start">Start Auction</button>':'<p>Waiting for host to start…</p>')+'</div>'};
 
 /* Host can also change the player selection from the lobby */
 const _r11=render;
