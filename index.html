@@ -1349,6 +1349,43 @@ lob=function(){
  S.t.map((t,i)=>`<div class="tm ${i==me?'me':''}" style="--cl:${t.col}"><b>${esc(t.n)}</b><span>${t.uid?'👤 '+esc(t.nm)+(i==me?' (you)':''):t.ai?'🤖 AI':'Open slot'}</span>${i==me?renBtn:''}${!t.uid&&me>=0?`<button class="sm" onclick="send({type:'seat',team:${i}})" style="margin-left:8px">Take Team</button>`:''}</div>`).join('')+
  (host?'<button class="btn" data-a="start">Start Auction</button>':'<p>Waiting for host to start…</p>')+'</div>'};
 
+/* ---------- Solo: saved auctions (continue / new / delete) ---------- */
+let paused=0,curSave=null,delArm=null,selDel=new Set();
+const MODEN={c:'Cricket',k:'Kabaddi',x:'Custom'},_solo=A.solo,_tk=tick;
+tick=function(){if(paused)return;_tk()};
+const loadSaves=()=>{try{return JSON.parse(localStorage.getItem('aa_saves')||'[]')}catch(e){return[]}};
+const putSaves=l=>{try{localStorage.setItem('aa_saves',JSON.stringify(l));return true}catch(e){return false}};
+function unpause(){if(!paused)return;const d=Date.now()-paused;paused=0;if(S&&S.c){S.c.end+=d;S.c.last+=d}if(S&&S.t0)S.t0+=d}
+function saveNow(){try{const now=paused||Date.now(),me=S.t.find(t=>t.uid==MY),d=JSON.parse(JSON.stringify(S));delete d.ev;
+ const e={id:curSave||('s'+now.toString(36)),ts:Date.now(),mode:S.mode,lot:S.i+1,total:S.ord.length,teams:S.t.length,team:me?me.n:'',rem:S.c.end-now,el:now-S.t0,d};
+ if(!putSaves([e,...loadSaves().filter(x=>x.id!==e.id)]))return false;curSave=e.id;return true}catch(x){return false}}
+function chooser(){let o=$$('svc');if(o)o.remove();o=document.createElement('div');o.id='svc';o.className='ov';const l=loadSaves();
+ o.innerHTML=`<div class="card" style="width:min(380px,100%);max-height:85vh;overflow:auto;margin:0"><h3>Solo vs AI</h3><button class="btn big" data-a="svNew">➕ New auction</button><h4 style="margin:12px 0 4px">Saved auctions (${l.length})</h4>`+
+ (l.map(e=>`<div class="row" style="flex-wrap:wrap;gap:6px"><div class="pkchk" data-a="svSel" data-v="${e.id}" style="${selDel.has(e.id)?'background:var(--ac);border-color:var(--ac)':''}">${selDel.has(e.id)?'✓':''}</div><span style="flex:1;min-width:130px"><b>${esc(e.team||'Auction')}</b><br><small>${MODEN[e.mode]||''} · Lot ${e.lot}/${e.total} · ${e.teams} teams<br>${new Date(e.ts).toLocaleString()}</small></span><button class="sm sel" data-a="svLoad" data-v="${e.id}">▶ Continue</button></div>`).join('')||'<small>No saved auctions yet.</small>')+
+ (l.length?'<p><small>Tick the auctions you want to delete.</small></p>':'')+
+ (selDel.size?`<button class="btn" data-a="svDelSel" style="width:100%;background:#e11d48;color:#fff">${delArm?'Tap again to delete '+selDel.size:'🗑 Delete selected ('+selDel.size+')'}</button>`:'')+
+ '<button class="btn" data-a="svX2" style="width:100%;background:var(--bd);color:var(--tx)">Close</button></div>';
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o){delArm=null;selDel=new Set();o.remove()}}}
+const rmo=id=>{const o=$$(id);if(o)o.remove()};
+Object.assign(A,{
+ solo(){delArm=null;chooser()},
+ svNew(){selDel=new Set();delArm=null;rmo('svc');curSave=null;_solo()},
+ svX2(){delArm=null;selDel=new Set();rmo('svc')},
+ svSel(v){selDel.has(v)?selDel.delete(v):selDel.add(v);delArm=null;chooser()},
+ svDelSel(){if(!delArm){delArm=true;chooser();return}putSaves(loadSaves().filter(x=>!selDel.has(x.id)));if(selDel.has(curSave))curSave=null;selDel=new Set();delArm=null;chooser()},
+ svLoad(v){selDel=new Set();delArm=null;const e=loadSaves().find(x=>x.id==v);if(!e)return;const s=e.d,now=Date.now();
+  s.t.forEach(t=>{if(t.uid)t.uid=MY});s.c.end=now+Math.max(e.rem,6000);s.c.last=now;s.t0=now-e.el;s.t1=0;
+  S=s;host=true;online=false;doc=null;curSave=v;paused=0;rmo('svc');render()},
+ svOpen(){if(!S||S.ph!='auc'||online)return;if(!paused)paused=Date.now();rmo('svd');const o=document.createElement('div');o.id='svd';o.className='ov';
+  o.innerHTML=`<div class="card c" style="width:min(340px,100%);margin:0"><h3>💾 Save auction</h3><p class="mu">Paused at lot ${S.i+1} of ${S.ord.length}.${curSave?' This updates your saved auction.':' It is added to your saved auctions.'}</p><button class="btn" data-a="svDo" data-v="exit" style="width:100%">Save and exit</button><button class="btn" data-a="svDo" data-v="go" style="width:100%">Save and continue</button><button class="btn" data-a="svX" style="width:100%;background:var(--bd);color:var(--tx)">Cancel</button><p id="sve" class="err"></p></div>`;
+  document.body.appendChild(o)},
+ svX(){rmo('svd');unpause()},
+ svDo(v){if(!saveNow()){const e=$$('sve');if(e)e.textContent='Storage is full. Delete an old saved auction first.';return}
+  if(v=='exit'){location.reload();return}rmo('svd');unpause();const b=$$('svb');if(b){b.textContent='✅ Saved';setTimeout(()=>{b.textContent='💾 Save'},2000)}}});
+{const b=document.createElement('button');b.id='svb';b.textContent='💾 Save';b.dataset.a='svOpen';b.style.display='none';const k=$$('bk');if(k)k.after(b)}
+setInterval(()=>{try{const b=$$('svb');if(b)b.style.display=S&&S.ph=='auc'&&host&&!online?'':'none';
+ if(curSave&&S&&(S.ph=='xi'||S.ph=='res')){putSaves(loadSaves().filter(x=>x.id!==curSave));curSave=null}}catch(e){}},500);
+
 /* Host can also change the player selection from the lobby */
 const _r11=render;
 render=function(){_r11();try{if(S&&S.ph=='lobby'&&host&&S.mode!='x'){const b=document.querySelector('#app [data-a=start]');if(b&&!$$('pkl-b'))b.insertAdjacentHTML('beforebegin','<button id="pkl-b" class="btn" data-a="pick">📋 Choose players ('+PSel.size+')</button> ')}}catch(e){}};
