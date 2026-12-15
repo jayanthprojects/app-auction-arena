@@ -1428,6 +1428,58 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 setInterval(()=>{try{const b=$$('svb');if(b)b.style.display=S&&S.ph=='auc'&&host&&!online?'':'none';
  if(curSave&&S&&(S.ph=='xi'||S.ph=='res')){putSaves(loadSaves().filter(x=>x.id!==curSave));curSave=null}}catch(e){}},500);
 
+/* ---------- Voice chat (WebRTC audio, signalled through Firebase) ---------- */
+const V={on:false,muted:false,stream:null,pcs:{},auds:{},refs:[],room:'',names:{},q:{},t:0,err:''};
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+const vr=x=>db.ref('voice/'+V.room+'/'+x);
+const myNm=()=>{const t=S&&S.t.find(x=>x.uid==MY);return t?(t.nm||t.n):'Player'};
+const VP=document.createElement('div');VP.id='vcp';VP.className='card';VP.style.cssText='position:fixed;right:8px;top:56px;width:min(300px,94vw);z-index:85;display:none;margin:0';document.body.appendChild(VP);
+const VB=document.createElement('button');VB.id='vcb';VB.dataset.a='vOpen';VB.style.display='none';VB.textContent='🎤 Voice';{const k=$$('svb')||$$('bk');if(k)k.after(VB)}
+const vbtn=()=>{VB.textContent=!V.on?'🎤 Voice':(V.muted||!V.stream)?'🔇 Muted':'🎙️ Live'};
+function drawV(){if(VP.style.display!='block')return;const ps=Object.entries(V.names);
+ VP.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>🎤 Voice chat</b><button class="sm" data-a="vX">✕</button></div>'+
+ (V.on?`<p class="mu">${V.stream?(V.muted?'Your mic is muted.':'Your mic is on.'):'Listening only. Mic is not allowed.'}</p>${V.stream?`<button class="btn" data-a="vMute" style="width:100%">${V.muted?'🎙️ Unmute':'🔇 Mute'}</button>`:''}<button class="btn" data-a="vLeave" style="width:100%;background:#e2574a;color:#fff">Leave voice</button>`
+ :`<p class="mu">Talk with the other managers in this room. Headphones avoid echo.</p><button class="btn" data-a="vJoin" style="width:100%;animation:none">🎤 Join voice</button>${V.err?`<p style="color:#ff8a78">${esc(V.err)}</p>`:''}`)+
+ (ps.length?'<div style="margin-top:6px">'+ps.map(([id,o])=>`<div class="row"><span>${esc(o.n||'Player')}${id==MY?' (you)':''}</span><span>${o.m?'🔇':'🎙️'}</span></div>`).join('')+'</div>':'')+
+ '<small>If someone cannot be heard, their network may block direct voice.</small>'}
+function closePeer(id){const p=V.pcs[id];if(p){try{p.close()}catch(e){}delete V.pcs[id]}const a=V.auds[id];if(a){a.srcObject=null;delete V.auds[id]}}
+function mkpc(id){const pc=new RTCPeerConnection(ICE);V.pcs[id]=pc;
+ if(V.stream)V.stream.getTracks().forEach(t=>pc.addTrack(t,V.stream));else pc.addTransceiver('audio',{direction:'recvonly'});
+ pc.ontrack=e=>{let a=V.auds[id];if(!a){a=new Audio();a.autoplay=true;a.playsInline=true;V.auds[id]=a}a.srcObject=e.streams[0];a.play().catch(()=>{})};
+ pc.onicecandidate=e=>{if(e.candidate)vr('ice/'+id).push(JSON.stringify({f:MY,c:e.candidate.toJSON()}))};return pc}
+const flush=f=>{const pc=V.pcs[f];if(pc)(V.q[f]||[]).splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))};
+async function call(id){const pc=mkpc(id),o=await pc.createOffer();await pc.setLocalDescription(o);vr('sig/'+id+'/'+MY).set(JSON.stringify({type:'offer',sdp:o.sdp,k:Math.random()}))}
+async function onSig(s){try{const from=s.key,d=JSON.parse(s.val());
+ if(d.type=='offer'){closePeer(from);const pc=mkpc(from);await pc.setRemoteDescription({type:'offer',sdp:d.sdp});flush(from);const a=await pc.createAnswer();await pc.setLocalDescription(a);vr('sig/'+from+'/'+MY).set(JSON.stringify({type:'answer',sdp:a.sdp,k:Math.random()}))}
+ else if(d.type=='answer'){const pc=V.pcs[from];if(pc&&pc.signalingState=='have-local-offer'){await pc.setRemoteDescription({type:'answer',sdp:d.sdp});flush(from)}}}catch(e){}}
+async function vJoin(){
+ if(V.on||!db||!online||!S||!S.code)return;V.room=S.code;V.err='';
+ if(!window.RTCPeerConnection){V.err='Voice is not supported on this browser.';drawV();return}
+ try{V.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){V.stream=null;V.err='Mic blocked. You can still listen.'}
+ try{
+  V.on=true;V.muted=false;V.t=Date.now();V.q={};
+  await vr('sig/'+MY).remove();await vr('ice/'+MY).remove();
+  const me=vr('peers/'+MY);me.onDisconnect().remove();await me.set({n:myNm(),m:0,t:V.t});
+  const pr=vr('peers'),sg=vr('sig/'+MY),ic=vr('ice/'+MY);V.refs=[pr,sg,ic];
+  sg.on('child_added',onSig);sg.on('child_changed',onSig);
+  ic.on('child_added',s=>{try{const d=JSON.parse(s.val());s.ref.remove();const pc=V.pcs[d.f];if(pc&&pc.remoteDescription)pc.addIceCandidate(d.c).catch(()=>{});else(V.q[d.f]=V.q[d.f]||[]).push(d.c)}catch(e){}});
+  pr.on('value',s=>{const v=s.val()||{};V.names=v;
+   Object.keys(V.pcs).forEach(id=>{if(!v[id]){closePeer(id);delete V.q[id]}});
+   Object.keys(v).forEach(id=>{if(id===MY||V.pcs[id])return;const o=v[id];if(V.t>o.t||(V.t===o.t&&MY>id))call(id).catch(()=>{})});
+   drawV();vbtn()});
+ }catch(e){V.err='Could not start voice.';vLeave()}
+ vbtn();drawV()}
+function vLeave(){V.refs.forEach(r=>{try{r.off()}catch(e){}});V.refs=[];Object.keys(V.pcs).forEach(closePeer);
+ if(V.stream){V.stream.getTracks().forEach(t=>t.stop());V.stream=null}
+ if(V.room&&db)try{vr('peers/'+MY).remove();vr('sig/'+MY).remove();vr('ice/'+MY).remove()}catch(e){}
+ V.on=false;V.names={};V.q={};vbtn();drawV()}
+Object.assign(A,{
+ vOpen(){VP.style.display=VP.style.display=='block'?'none':'block';drawV()},
+ vX(){VP.style.display='none'},vJoin(){vJoin()},vLeave(){vLeave()},
+ vMute(){if(!V.stream)return;V.muted=!V.muted;V.stream.getAudioTracks().forEach(t=>t.enabled=!V.muted);try{vr('peers/'+MY+'/m').set(V.muted?1:0)}catch(e){}vbtn();drawV()}});
+setInterval(()=>{try{const inr=!!(online&&S&&S.code&&db);VB.style.display=inr?'':'none';if(!inr)VP.style.display='none';if(V.on&&(!inr||S.code!==V.room))vLeave()}catch(e){}},1000);
+addEventListener('pagehide',()=>{if(V.on)vLeave()});
+
 /* Host can also change the player selection from the lobby */
 const _r11=render;
 render=function(){_r11();try{document.body.classList.toggle('inauc',!!(S&&S.ph=='auc'))}catch(e){}try{if(S&&S.ph=='lobby'&&host&&S.mode!='x'){const b=document.querySelector('#app [data-a=start]');if(b&&!$$('pkl-b'))b.insertAdjacentHTML('beforebegin','<button id="pkl-b" class="btn" data-a="pick">📋 Choose players ('+PSel.size+')</button> ')}}catch(e){}};
