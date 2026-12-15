@@ -109,7 +109,7 @@ h1,h2,h3{margin:.2em 0}.mu,small{color:var(--mu)}.chip{display:inline-block;padd
 @keyframes fpblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
 </style>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#03130d">
+<meta name="theme-color" content="#0f5a45">
 <style>
 #splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #splash img{width:min(92vw,92vh,640px);height:auto;display:block}
@@ -958,7 +958,7 @@ TIN.onclick=e=>{if(e.target.dataset.view){TIN.style.display='none';tog(RQ,drawR)
 const pendFor=()=>{const mi=me();return S&&S.tr&&mi>=0?S.tr.filter(x=>x.to==mi):[]};
 function drawR(){if(RQ.style.display!='block')return;const ps=pendFor(),pl=a=>a.map(i=>`${PL[i].n} (${PL[i].v})`).join(', ')||'nothing';
  RQ.innerHTML='<div style="display:flex;justify-content:space-between"><b>📨 Trade requests</b><button class="sm" id="rx">✕</button></div>'+(ps.map(o=>{const F=S.t[o.f];return`<div class="card" style="margin:8px 0"><b style="color:${F.col}">${F.n}</b> wants to trade<br>They give: <b>${pl(o.g)}</b><br>You give: <b>${pl(o.w)}</b>${o.c?`<br>Money: <b>${o.c>0?F.n+' pays you '+m(o.c):'you pay '+m(-o.c)}</b>`:''}<br>
- <button class="btn" data-rq="y" data-id="${o.id}">✅ Accept</button><button class="btn" data-rq="n" data-id="${o.id}" style="background:var(--bd);color:var(--tx)">❌ Reject</button><button class="btn" data-rq="w" data-id="${o.id}" style="background:#6366f1;color:#fff">🙋 Wish</button>
+ <button class="btn" data-rq="y" data-id="${o.id}">✅ Accept</button><button class="btn" data-rq="n" data-id="${o.id}" style="background:var(--bd);color:var(--tx)">❌ Reject</button><button class="btn" data-rq="w" data-id="${o.id}" style="background:#4d6f8a;color:#fff">🙋 Wish</button>
  ${want==o.id?`<div style="margin-top:6px"><b>What do you wish for from ${F.n} instead?</b><div class="cl">${F.sq.map(i=>`<label><input type="checkbox" data-wk value="${i}"> ${PL[i].n} <small>${RL[PL[i].role]} · ${PL[i].v}</small></label>`).join('')||'<small>No players</small>'}</div>Money: <select id="wd"><option value="-1">They pay me</option><option value="1">I pay them</option></select> ₹<input id="wa" type="number" min="0" step="0.1" value="0" style="width:80px"> Cr<br><small>You still give: ${pl(o.w)}</small><br><button class="btn" data-rq="ws" data-id="${o.id}">Send counter-request</button></div>`:''}</div>`}).join('')||'<p><small>No pending requests.</small></p>')}
 RQ.onclick=e=>{const t=e.target,id=t.dataset.id,a=t.dataset.rq;if(t.id=='rx')RQ.style.display='none';if(!a)return;if(a=='w'){want=want==id?null:id;drawR();return}
  let ok=a=='y'?true:a=='n'?false:'w',ctr=null;if(a=='ws'){ctr={w:[...RQ.querySelectorAll('[data-wk]:checked')].map(x=>+x.value),c:Math.max(0,+$('#wa').value||0)*+$('#wd').value};if(!ctr.w.length&&!ctr.c)return alert('Pick players or an amount you want.')}
@@ -1216,12 +1216,39 @@ body.fit #lv{display:none!important}
 body.inauc #pl{display:none}
 .ax-b{display:flex;gap:6px;margin:0 58px 0 0}.ax-b .btn{flex:1;margin:0!important;width:auto!important}.pkt{flex-wrap:wrap}.pkt .sm{flex:1 0 auto}
 </style>
+<style id="human">
+/* Brighter hand-picked palette: same dark green theme, with marigold accents */
+:root:root:root:root{--bg:#0e2e27;--cd:#18443a;--tx:#fff7e3;--mu:#b5d3c4;--ac:#46c98b;--bd:#2f6b5a;--ok:#6fe0a8;--br:#f4b942}
+body{background:radial-gradient(120% 55% at 50% 0,#17604d 0,var(--bg) 62%) fixed}
+header{background:linear-gradient(90deg,#0f5a45,#1b7f5f)!important;color:#fff7e3!important;border-bottom:3px solid var(--br)}
+header #tm{background:#ffffff26}
+.card{background:linear-gradient(180deg,#1e4e42,var(--cd));border-color:#3a7d69;box-shadow:0 4px 12px #0006}
+.btn,.sm.sel,.pkchk{color:#0b2a21}
+.btn{box-shadow:0 3px 0 #0a3a2c}.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.big[data-a=bid]{background:var(--br);color:#2a1c00;box-shadow:0 3px 0 #9a6f12}
+.chip{background:#2f6b5a;color:#fff7e3}.chip.tg{background:var(--br);color:#2a1c00}
+.sm{background:#2f6b5a;color:#fff7e3}.sm.sel{background:var(--ac);color:#0b2a21}
+.tp{background:#1d4d41}.tm{background:#1d4d41}
+#lv{background:#0b2822}.av{background:#0f3a30!important;box-shadow:0 0 0 3px var(--br),0 6px 16px #0008!important}
+.stamp{background:rgba(8,30,24,.84)}
+.bar{background:#0b2822}.bar i{background:linear-gradient(90deg,#46c98b,#8be3b4)}.bar.hot i{background:#ef6f5e}
+.os{background:#e2574a}.bdg{background:#e2574a}.hm .err{color:#ff8a78}
+.c2-h{background:#0f3a30;color:var(--br)}.c2-h button{color:var(--br)}.c2-m.me{background:rgba(70,201,139,.3)}
+.bz-b{border-color:var(--br)}
+.led{background:radial-gradient(#0009 1px,transparent 1.3px) 0 0/4px 4px,#08150f;border-color:#3a7d69}
+.led-t,.led-l{color:#9be8bf;text-shadow:none}
+.led-a{color:#ffbf3c;text-shadow:0 0 6px #ffbf3c77}
+.pkb{background:var(--cd);border-color:#3a7d69}
+.skipb{position:absolute;top:8px;right:8px;margin:0!important;padding:4px 9px!important;font-size:11px;opacity:.9}
+.pcg{display:grid;gap:8px;margin:10px 0}.pcg .sm{margin:0;padding:14px 6px;font-size:15px}
+</style>
+
 <script>
 (function(){try{
 const $$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- Online count (presence) ---------- */
-let ONL=null,lastP=-1,pr=null;
+let ONL=null,lastP=-1,pr=null,skArm=0,pcFn=null;
 const onlTxt=()=>ONL?'🟢 '+ONL.tot+' online · 🎮 '+ONL.pl+' in game':'';
 try{if(db){pr=db.ref('presence/'+MY);
  db.ref('.info/connected').on('value',s=>{if(s.val()){pr.onDisconnect().remove();lastP=S?1:0;pr.set({p:lastP,t:Date.now()})}});
@@ -1268,23 +1295,23 @@ home=function(){
  const opts=Array.from({length:12},(_,i)=>i+4).map(n=>`<option value="${n}" ${n===activeTeamCount?'selected':''}>${n} teams</option>`).join('');
  app.innerHTML=`<div class="hm"><div class="onl" id="onl">${onlTxt()}</div><input id="nm" placeholder="Your manager name" maxlength="14" value="${esc($('#nm')?.value||'')}">
  <div class="seg">${[['c','Cricket'],['k','Kabaddi'],['x','Custom']].map(([v,l])=>`<button class="sm ${gm==v?'sel':''}" data-a="setMode" data-v="${v}">${l}</button>`).join('')}</div>
- <div class="hm-r3"><label>Teams<select data-hs="teams">${opts}</select></label>${x?'':`<label>Auction players<button class="pkb" data-a="pick"><span>${PSel.size} of ${PL.length}</span><small>Tap to choose · sets by role</small></button></label><label>Pool<select data-hs="pool">${['b','l','n'].map(v=>`<option value="${v}" ${pool===v?'selected':''}>${({b:'Both',l:'Legends',n:'Current'})[v]}</option>`).join('')}</select></label>`}</div>
+ <div class="hm-r3"><label>Teams<button class="pkb" data-a="teamsPick"><span>${activeTeamCount} teams</span><small>Tap to change</small></button></label>${x?'':`<label>Auction players<button class="pkb" data-a="pick"><span>${PSel.size} of ${PL.length}</span><small>Tap to choose · sets by role</small></button></label><label>Pool<button class="pkb" data-a="poolPick"><span>${({b:'Both',l:'Legends',n:'Current'})[pool]}</span><small>Tap to change</small></button></label>`}</div>
  ${x?`<div class="hm-mid">${customForm()}</div>`:''}
  <div class="tpk"><button class="sm" data-a="tprev">&lsaquo;</button><div class="tpc" style="--cl:${ct[1]}"><i></i><span>${esc(ct[0])}</span><span class="pen" data-a="editTeam" data-v="${chosenTeamIndex}">Edit</span></div><button class="sm" data-a="tnext">&rsaquo;</button></div>
  <button class="sm ${botsEnabled?'sel':''}" data-a="toggleBots" style="margin:0">AI bots: ${botsEnabled?'ON':'OFF'}</button>
  <button class="btn big" data-a="solo">Play Solo vs AI</button>
- ${db&&gm!='x'?'<button class="btn big" data-a="mmOpen" style="background:#6366f1;color:#fff">🌐 Online Auction · random players</button>':''}
+ ${db&&gm!='x'?'<button class="btn big" data-a="mmOpen" style="background:var(--br);color:#1a1408">🌐 Online Auction · random players</button>':''}
  ${db?`<div class="hm-on"><button class="btn" data-a="host">Host</button><input id="cd" placeholder="CODE" maxlength="4"><button class="btn" data-a="join">Join</button></div>`:'<small class="mu">Online rooms need an internet connection.</small>'}
  ${msg?`<p class="err">${esc(msg)}</p>`:''}</div>`};
 
 /* ---------- Auction screen: LED board beside the auctioneer ---------- */
 auc=function(){
  const pv=$('#app .av'),keep=pv&&S.c&&pv.dataset.f==String(S.c.p)?pv.innerHTML:'',c=S.c,p=PL[c.p],me=S.t.findIndex(t=>t.uid==MY),mt=S.t[me],a=nb(c),ld=c.by>=0?S.t[c.by]:null;
- app.innerHTML=`<div class="ax"><section class="card ax-pl"><div class="av"></div><div><small>${RL[p.role]}${p.os?' · ✈ Overseas':''}</small><h2>${esc(p.n)}</h2><div>${FL[p.c]||''} ${p.c} · Rating <b>${p.v}</b> ${tags(p)}</div><small>Base ${m(p.b)}</small></div></section>
+ app.innerHTML=`<div class="ax"><section class="card ax-pl"><div class="av"></div>${!online&&c.st=='bid'&&c.by!==me?`<button class="sm skipb" id="skp" data-a="skip2">${Date.now()-skArm<2500?'Tap again to skip':'⏭ Skip'}</button>`:''}<div style="padding-right:62px"><small>${RL[p.role]}${p.os?' · ✈ Overseas':''}</small><h2>${esc(p.n)}</h2><div>${FL[p.c]||''} ${p.c} · Rating <b>${p.v}</b> ${tags(p)}</div><small>Base ${m(p.b)}</small></div></section>
  <section class="card ax-bid"><div class="bidbox led"><div class="led-t"><span>LOT ${S.i+1}/${S.ord.length}</span><span>NEXT ${m(a)}</span></div><div class="led-a">${c.by<0?'- - -':m(c.bid)}</div><div class="led-l">${ld?`<i style="background:${ld.col}"></i>${esc(ld.n)}`:'Waiting for first bid'}</div></div>
  <div class="bar"><i id="tb"></i><span id="tt"></span></div>
  ${me>=0&&c.st=='bid'?`<button class="btn big" data-a="bid" ${c.by==me||!can(mt,c.p,a)?'disabled':''}>Bid ${m(a)}</button>`:''}
- ${!online&&c.st=='bid'&&c.by!==me?'<button class="sm" data-a="skip" style="width:100%;padding:8px">⏭ Skip this player</button>':''}${c.st!='bid'?stamp(c):''}</section>
+ ${c.st!='bid'?stamp(c):''}</section>
  <div class="ax-t">${S.t.map((t,i)=>`<div class="tp ${i==me?'me':''} ${c.by==i?'lead':''}" style="--cl:${t.col}" data-a="tsq" data-v="${i}"><b>${esc(t.n.split(' ')[0])}</b><span>₹${+(+t.pu).toFixed(1)} · ${t.sq.length}/${SQ}</span>${OSM<99?`<span>OS ${osn(t)}/${OSM}</span>`:''}</div>`).join('')}</div>
  <div class="ax-b">${mt?`<button class="btn sq" data-a="mysq">My squad ${mt.sq.length}/${SQ}${OSM<99?` · OS ${osn(mt)}/${OSM}`:''}</button>`:''}<button class="btn" data-a="plOpen">📋 Players</button></div></div>`;
  if(keep){const av=$('#app .av');if(av){av.innerHTML=keep;av.dataset.f=String(c.p)}}};
@@ -1365,7 +1392,7 @@ function chooser(){let o=$$('svc');if(o)o.remove();o=document.createElement('div
  o.innerHTML=`<div class="card" style="width:min(380px,100%);max-height:85vh;overflow:auto;margin:0"><h3>Solo vs AI</h3><button class="btn big" data-a="svNew">➕ New auction</button><h4 style="margin:12px 0 4px">Saved auctions (${l.length})</h4>`+
  (l.map(e=>`<div class="row" style="flex-wrap:wrap;gap:6px"><div class="pkchk" data-a="svSel" data-v="${e.id}" style="${selDel.has(e.id)?'background:var(--ac);border-color:var(--ac)':''}">${selDel.has(e.id)?'✓':''}</div><span style="flex:1;min-width:130px"><b>${esc(e.team||'Auction')}</b><br><small>${MODEN[e.mode]||''} · Lot ${e.lot}/${e.total} · ${e.teams} teams<br>${new Date(e.ts).toLocaleString()}</small></span><button class="sm sel" data-a="svLoad" data-v="${e.id}">▶ Continue</button></div>`).join('')||'<small>No saved auctions yet.</small>')+
  (l.length?'<p><small>Tick the auctions you want to delete.</small></p>':'')+
- (selDel.size?`<button class="btn" data-a="svDelSel" style="width:100%;background:#e11d48;color:#fff">${delArm?'Tap again to delete '+selDel.size:'🗑 Delete selected ('+selDel.size+')'}</button>`:'')+
+ (selDel.size?`<button class="btn" data-a="svDelSel" style="width:100%;background:#b8473a;color:#fff">${delArm?'Tap again to delete '+selDel.size:'🗑 Delete selected ('+selDel.size+')'}</button>`:'')+
  '<button class="btn" data-a="svX2" style="width:100%;background:var(--bd);color:var(--tx)">Close</button></div>';
  document.body.appendChild(o);o.onclick=e=>{if(e.target===o){delArm=null;selDel=new Set();o.remove()}}}
 const rmo=id=>{const o=$$(id);if(o)o.remove()};
@@ -1385,6 +1412,14 @@ Object.assign(A,{
  svDo(v){if(!saveNow()){const e=$$('sve');if(e)e.textContent='Storage is full. Delete an old saved auction first.';return}
   if(v=='exit'){location.reload();return}rmo('svd');unpause();const b=$$('svb');if(b){b.textContent='✅ Saved';setTimeout(()=>{b.textContent='💾 Save'},2000)}}});
 {const b=document.createElement('button');b.id='svb';b.textContent='💾 Save';b.dataset.a='svOpen';b.style.display='none';const k=$$('bk');if(k)k.after(b)}
+function pcOpen(title,opts,cur,cols,fn){pcFn=fn;let o=$$('pcm');if(o)o.remove();o=document.createElement('div');o.id='pcm';o.className='ov';
+ o.innerHTML=`<div class="card" style="width:min(380px,100%);margin:0"><h3>${title}</h3><div class="pcg" style="grid-template-columns:repeat(${cols},1fr)">${opts.map(([v,l])=>`<button class="sm ${String(v)==String(cur)?'sel':''}" data-a="pcSet" data-v="${v}">${l}</button>`).join('')}</div><button class="btn" data-a="pcX" style="width:100%;background:var(--bd);color:var(--tx);box-shadow:none">Cancel</button></div>`;
+ document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()}}
+Object.assign(A,{
+ teamsPick(){pcOpen('Number of teams',Array.from({length:12},(_,i)=>[i+4,(i+4)+' teams']),activeTeamCount,3,v=>A.setTeamsCount(v))},
+ poolPick(){pcOpen('Players pool',[['b','Both'],['l','Legends only'],['n','Current generation']],pool,1,v=>A.setPool(v))},
+ pcSet(v){const f=pcFn,o=$$('pcm');if(o)o.remove();if(f)f(v)},pcX(){const o=$$('pcm');if(o)o.remove()},
+ skip2(){const el=$$('skp');if(Date.now()-skArm<2500){skArm=0;A.skip();return}skArm=Date.now();if(el){el.textContent='Tap again to skip';setTimeout(()=>{if(el.isConnected&&Date.now()-skArm>=2400)el.textContent='⏭ Skip'},2600)}}});
 A.plOpen=()=>{const b=$$('pl');if(b)b.click()};
 /* keep a saved auction up to date automatically */
 const autoSave=()=>{try{if(curSave&&S&&S.ph=='auc'&&host&&!online&&!paused)saveNow()}catch(e){}};
